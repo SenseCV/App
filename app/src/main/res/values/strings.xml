@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">PilotGuru Recorder</string>
+    <string name="app_name">SenseCV</string>
 
     <string-array name="settings_res_entries">
         <item>480p</item>
