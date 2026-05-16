@@ -20,12 +20,14 @@ public class AboutActivity extends Activity {
 
     final TextView tv = (TextView) findViewById(R.id.textView_about);
     final String aboutText = String.format(Locale.US,
-        "<h1>PilotGuru Recorder (%s)</h1><br>" + "<p>Source code: %s" +
-            "<p>Based on Multisensor-Grabber: %s" +
-            "<p>Records video, video frame timestamps, GPS, accelerometer, and gyroscope data, " +
-            "with timestamps in unified space for easy fusion in post-processing.",
-        BuildConfig.VERSION_NAME, htmlLink("https://github.com/waiwnf/pilotguru"),
-        htmlLink("https://github.com/TobiasWeis/android-multisensorgrabber-2"));
+            "<h1>SenseCV (%s)</h1><br>" +
+                    "<p>SenseCV is a mobile application for synchronized video and sensor data collection for indoor computer vision research.</p>" +
+                    "<p>It records video, video frame timestamps, GPS/location, accelerometer, gyroscope, magnetometer, and pressure sensor data, " +
+                    "with timestamps in a unified space for post-processing.</p>" +
+                    "<p>Based on PilotGuru Recorder: %s</p>",
+            BuildConfig.VERSION_NAME,
+            htmlLink("https://github.com/waiwnf/pilotguru"));
+
     if (android.os.Build.VERSION.SDK_INT < 24) {
       tv.setText(Html.fromHtml(aboutText));
     } else {
