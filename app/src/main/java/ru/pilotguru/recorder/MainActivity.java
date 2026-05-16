@@ -61,6 +61,9 @@ import android.content.pm.ActivityInfo;
 
 import android.content.DialogInterface;
 
+import android.os.Handler;
+import android.os.SystemClock;
+
 import java.util.List;
 
 
@@ -78,7 +81,7 @@ public class MainActivity extends Activity {
   private TextureView videoPreviewTextureView;
 
   private TextView textViewCoords, textViewGpsStatus, textViewIMU, textViewElm327, textViewFps,
-          textViewCamera;
+          textViewCamera, textViewRecordingTimer;
   private PreviewCoordinatesTextUpdater coordinatesTextUpdater;
   private GPSStatusTextUpdater gpsStatusTextUpdater;
   private PreviewImuTextUpdater imuTextUpdater;
@@ -125,6 +128,19 @@ public class MainActivity extends Activity {
     }
   };
 
+  private void startRecordingTimer() {
+    recordingStartTimeMillis = SystemClock.elapsedRealtime();
+    textViewRecordingTimer.setText("Tempo: 00:00");
+    textViewRecordingTimer.setVisibility(View.VISIBLE);
+    recordingTimerHandler.post(recordingTimerRunnable);
+  }
+
+  private void stopRecordingTimer() {
+    recordingTimerHandler.removeCallbacks(recordingTimerRunnable);
+    textViewRecordingTimer.setVisibility(View.GONE);
+  }
+
+
   private final CameraDevice.StateCallback cameraStatePreviewCallback =
       new CameraDevice.StateCallback() {
         @Override
@@ -154,7 +170,6 @@ public class MainActivity extends Activity {
     return captureSettings.getSupportedQualityProfile();
   }
 
-  /*
   private void maybeStopRecording() {
     if (recorder.isRecording()) {
       try {
@@ -166,28 +181,10 @@ public class MainActivity extends Activity {
         // Update buttons status.
         takePictureButton.setImageResource(R.mipmap.icon_rec);
         settingsButton.setEnabled(true);
-        Toast.makeText(getApplicationContext(), "Stopped", Toast.LENGTH_LONG).show();
-      } catch (CameraAccessException e) {
-        Errors.dieOnException(MainActivity.this, e, "Camera access exception, exiting.");
-      }
-    }
-  }
-   */
-  private void maybeStopRecording() {
-    if (recorder.isRecording()) {
-      try {
-        // Stop recording the video and sensors.
-        cameraCaptureSession.stopRepeating();
-        cameraCaptureSession.close();
-        recorder.stop(this);
-
-        // Update buttons status.
-        takePictureButton.setImageResource(R.mipmap.icon_rec);
-        settingsButton.setEnabled(true);
-
         rotateButton.setEnabled(true);
-
         showRenameRecordingDialog();
+
+        stopRecordingTimer();
 
       } catch (CameraAccessException e) {
         Errors.dieOnException(MainActivity.this, e, "Camera access exception, exiting.");
@@ -234,8 +231,9 @@ public class MainActivity extends Activity {
         Toast.makeText(getApplicationContext(), "Started", Toast.LENGTH_LONG).show();
         takePictureButton.setImageResource(R.mipmap.icon_rec_on);
         settingsButton.setEnabled(false);
-
         rotateButton.setEnabled(false);
+        startRecordingTimer();
+
 
         try {
           // Stop preview-only capture session, replace it with video recording session.
@@ -326,6 +324,8 @@ public class MainActivity extends Activity {
 
     textViewFps = (TextView) findViewById(R.id.textview_fps);
     textViewCamera= (TextView) findViewById(R.id.textview_camera);
+
+    textViewRecordingTimer = (TextView) findViewById(R.id.textview_recording_timer);
   }
 
   @Override
@@ -673,6 +673,25 @@ public class MainActivity extends Activity {
         setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE);
         isLandscapeMode = true;
       }
+    }
+  };
+
+  private final Handler recordingTimerHandler = new Handler();
+  private long recordingStartTimeMillis = 0;
+
+  private final Runnable recordingTimerRunnable = new Runnable() {
+    @Override
+    public void run() {
+      long elapsedMillis = SystemClock.elapsedRealtime() - recordingStartTimeMillis;
+
+      int totalSeconds = (int) (elapsedMillis / 1000);
+      int minutes = totalSeconds / 60;
+      int seconds = totalSeconds % 60;
+
+      String timeText = String.format(Locale.US, "Tempo: %02d:%02d", minutes, seconds);
+      textViewRecordingTimer.setText(timeText);
+
+      recordingTimerHandler.postDelayed(this, 1000);
     }
   };
 }

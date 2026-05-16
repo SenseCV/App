@@ -114,4 +114,18 @@
         android:contentDescription="Girar câmera"
         android:src="@android:drawable/ic_menu_rotate" />
 
+    <TextView
+        android:id="@+id/textview_recording_timer"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_below="@id/textview_camera"
+        android:layout_alignLeft="@id/textview_camera"
+        android:layout_alignStart="@id/textview_camera"
+        android:layout_marginTop="4dp"
+        android:text="Tempo: 00:00"
+        android:textColor="#00FF00"
+        android:textSize="14sp"
+        android:textStyle="bold"
+        android:visibility="gone" />
+
 </RelativeLayout>
