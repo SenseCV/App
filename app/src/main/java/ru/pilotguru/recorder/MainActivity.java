@@ -105,7 +105,7 @@ public class MainActivity extends Activity {
   private CameraCaptureSession cameraCaptureSession;
 
   private SensorAndVideoRecorder recorder = new SensorAndVideoRecorder(this,
-      new File(Environment.getExternalStorageDirectory(), "PilotGuru"));
+      new File(Environment.getExternalStorageDirectory(), "SenseCV"));
 
   private final SurfaceTextureListener textureStatusListener = new SurfaceTextureListener() {
     @Override
