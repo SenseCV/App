@@ -414,7 +414,12 @@ public class SensorDataSaver extends CameraCaptureSession.CaptureCallback implem
     }
   }
 
-  public void writeExternalButtonValue(int buttonValue) {
+  public void writeExternalSensorValues(
+          int buttonValue,
+          double distanceFrontCm,
+          double distanceLeftCm,
+          double distanceRightCm) {
+
     try {
       externalSensorsLock.lock();
 
@@ -423,6 +428,9 @@ public class SensorDataSaver extends CameraCaptureSession.CaptureCallback implem
 
         externalSensorsWriter.beginObject();
         externalSensorsWriter.name("button").value(buttonValue);
+        externalSensorsWriter.name("distance_front_cm").value(distanceFrontCm);
+        externalSensorsWriter.name("distance_left_cm").value(distanceLeftCm);
+        externalSensorsWriter.name("distance_right_cm").value(distanceRightCm);
         externalSensorsWriter.name(TIME_USEC).value(timeUsec);
         externalSensorsWriter.endObject();
       }

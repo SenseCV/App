@@ -111,10 +111,26 @@ public class ExternalBluetoothSensorReceiver {
                 Log.d(TAG, "Recebido do ESP32: " + line);
 
                 try {
-                    int buttonValue = Integer.parseInt(line);
+                    String[] parts = line.split(";");
 
-                    sensorDataSaver.writeExternalButtonValue(buttonValue);
-                    setExternalButtonValue(buttonValue);
+                    if (parts.length == 4) {
+                        int buttonValue = Integer.parseInt(parts[0]);
+                        double distanceFrontCm = Double.parseDouble(parts[1]);
+                        double distanceLeftCm = Double.parseDouble(parts[2]);
+                        double distanceRightCm = Double.parseDouble(parts[3]);
+
+                        sensorDataSaver.writeExternalSensorValues(
+                                buttonValue,
+                                distanceFrontCm,
+                                distanceLeftCm,
+                                distanceRightCm
+                        );
+
+                        setExternalButtonValue(buttonValue);
+
+                    } else {
+                        Log.e(TAG, "Formato inválido recebido do ESP32: " + line);
+                    }
 
                 } catch (NumberFormatException e) {
                     Log.e(TAG, "Valor inválido recebido do ESP32: " + line);
