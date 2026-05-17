@@ -179,7 +179,7 @@ public class MainActivity extends Activity {
         cameraCaptureSession.stopRepeating();
         cameraCaptureSession.close();
         recorder.stop(this);
-        externalBluetoothSensorReceiver.stop();
+        //externalBluetoothSensorReceiver.stop();
 
 
         // Update buttons status.
@@ -256,7 +256,7 @@ public class MainActivity extends Activity {
                   captureSettings.getVideoFps(),
                   getCameraCharacteristics());
 
-          externalBluetoothSensorReceiver.start();
+          //externalBluetoothSensorReceiver.start();
 
           createCameraSession(cameraDevice,
                   Collections.singletonList(videoRecorderSurface),
@@ -342,16 +342,21 @@ public class MainActivity extends Activity {
                     recorder.getSensorDataSaver(),
                     textViewEsp32Status,
                     textViewExternalButton);
+
+    //externalBluetoothSensorReceiver.start();
   }
 
   @Override
   protected void onStart() {
     super.onStart();
+
     videoPreviewTextureView.setSurfaceTextureListener(textureStatusListener);
 
     // Check which of the necessary permissions we do not have yet.
     final List<String> lackingPermissions = new LinkedList<>();
+
     for (final String permission : necessaryPermissions) {
+
       if (ContextCompat.checkSelfPermission(this, permission) !=
           PackageManager.PERMISSION_GRANTED) {
         lackingPermissions.add(permission);
@@ -366,6 +371,10 @@ public class MainActivity extends Activity {
     } else {
       // All permissions have been granted already.
       maybeConnectAllSensors();
+
+      if (externalBluetoothSensorReceiver != null) {
+        externalBluetoothSensorReceiver.start();
+      }
     }
 
   }
@@ -386,6 +395,11 @@ public class MainActivity extends Activity {
     if (elm327Receiver != null) {
       elm327Receiver.stopMonitoring();
     }
+
+    if (externalBluetoothSensorReceiver != null) {
+      externalBluetoothSensorReceiver.stop();
+    }
+
     super.onStop();
   }
 
@@ -408,6 +422,10 @@ public class MainActivity extends Activity {
     }
 
     maybeConnectAllSensors();
+
+    if (externalBluetoothSensorReceiver != null) {
+      externalBluetoothSensorReceiver.start();
+    }
   }
 
   private synchronized void setPreviewTextureAvailable(boolean isAvailable) {
