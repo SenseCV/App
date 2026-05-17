@@ -15,6 +15,15 @@
         android:defaultValue="@string/settings_res_default_value"
         android:summary="%s"/>
 
+    <ListPreference
+        android:key="pref_video_fps"
+        android:title="FPS da gravação"
+        android:dialogTitle="FPS da gravação"
+        android:summary="%s"
+        android:entries="@array/video_fps_entries"
+        android:entryValues="@array/video_fps_values"
+        android:defaultValue="@string/video_fps_default_value" />
+
     <CheckBoxPreference
         android:key="pref_autofocus"
         android:title="Autofocus"
@@ -39,17 +48,17 @@
         android:entryValues="@array/settings_wb_values" />
 
     <CheckBoxPreference
+        android:defaultValue="false"
         android:key="pref_fix_iso"
-        android:title="Fixed ISO"
-        android:defaultValue="false" />
+        android:title="Fixed ISO" />
 
     <ListPreference
-        android:key="pref_iso"
-        android:summary="%s"
-        android:title="ISO value"
         android:dialogTitle="ISO value"
         android:entries="@array/settings_iso_entries"
-        android:entryValues="@array/settings_iso_values" />
+        android:entryValues="@array/settings_iso_values"
+        android:key="pref_iso"
+        android:summary="%s"
+        android:title="ISO value" />
 
     <ListPreference
         android:layout_width="wrap_content"
@@ -59,7 +68,9 @@
         android:entryValues="@array/settings_elm327_devices_values"
         android:key="pref_elm327_devices"
         android:summary="%s"
-        android:title="ELM327 OBD-II Bluetooth device"/>
+        android:title="ELM327 OBD-II Bluetooth device"
+        android:visibility="gone" />
+
     <EditTextPreference
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
@@ -67,21 +78,25 @@
         android:key="pref_can_id_filter"
         android:selectAllOnFocus="true"
         android:singleLine="true"
-        android:title="CAN ID filter"/>
+        android:title="CAN ID filter"
+        android:visibility="gone" />
     <EditTextPreference
         android:defaultValue="@string/settings_can_id_mask_default_value"
         android:key="pref_can_id_mask"
         android:selectAllOnFocus="true"
         android:singleLine="true"
-        android:title="CAN ID mask"/>
+        android:title="CAN ID mask"
+        android:visibility="gone" />
     <CheckBoxPreference
+        android:defaultValue="false"
         android:key="pref_log_pressures"
         android:title="Log barometer readings"
-        android:defaultValue="false" />
+        android:visibility="gone" />
     <Preference
         android:key="probe"
-        android:title="Probe Camera2 Features">
-        <intent android:action="ProbeView"/>
+        android:title="Probe Camera2 Features"
+        android:visibility="gone">
+        <intent android:action="ProbeView" />
     </Preference>
 
 </PreferenceScreen>

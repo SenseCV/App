@@ -9,6 +9,8 @@ public class SettingsConstants {
   public static final String PREF_OIS = "pref_ois";
   public static final String PREF_RESOLUTIONS = "pref_resolutions";
 
+  public static final String PREF_VIDEO_FPS = "pref_video_fps";
+
   public static final String PREF_ELM327_DEVICES = "pref_elm327_devices";
   public static final String PREF_CAN_ID_FILTER = "pref_can_id_filter";
   public static final String PREF_CAN_ID_MASK = "pref_can_id_mask";

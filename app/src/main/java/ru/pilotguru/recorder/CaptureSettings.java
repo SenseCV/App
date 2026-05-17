@@ -9,6 +9,7 @@ import android.media.CamcorderProfile;
 import android.util.Log;
 import android.util.SparseIntArray;
 import android.view.Surface;
+import android.util.Range;
 
 import static android.hardware.camera2.CameraMetadata.CONTROL_AF_MODE_CONTINUOUS_VIDEO;
 import static android.hardware.camera2.CameraMetadata.CONTROL_AF_MODE_OFF;
@@ -19,6 +20,7 @@ import static ru.pilotguru.recorder.SettingsConstants.PREF_FIX_ISO;
 import static ru.pilotguru.recorder.SettingsConstants.PREF_ISO;
 import static ru.pilotguru.recorder.SettingsConstants.PREF_OIS;
 import static ru.pilotguru.recorder.SettingsConstants.PREF_WHITE_BALANCE;
+import static ru.pilotguru.recorder.SettingsConstants.PREF_VIDEO_FPS;
 
 public class CaptureSettings {
   private static final SparseIntArray ORIENTATIONS = new SparseIntArray();
@@ -38,6 +40,8 @@ public class CaptureSettings {
   private final int isoSensitivity;
   private final int qualityProfile;
 
+  private final int videoFps;
+
   CaptureSettings(SharedPreferences prefs) {
     isFixedIso = prefs.getBoolean(PREF_FIX_ISO, false);
     isAutofocusEnabled = prefs.getBoolean(PREF_AUTOFOCUS, false);
@@ -51,6 +55,12 @@ public class CaptureSettings {
     if (qualityProfile < 0) {
       throw new AssertionError("Invalid camcorder quality resolution enum code: " + qualityProfile);
     }
+
+    videoFps = Integer.parseInt(prefs.getString(PREF_VIDEO_FPS, "30"));
+  }
+
+  public int getVideoFps() {
+    return videoFps;
   }
 
   public CamcorderProfile getSupportedQualityProfile() {
@@ -69,7 +79,14 @@ public class CaptureSettings {
       throws CameraAccessException {
     final CaptureRequest.Builder captureBuilder =
         cameraDevice.createCaptureRequest(CameraDevice.TEMPLATE_RECORD);
+
     captureBuilder.set(CaptureRequest.CONTROL_MODE, CameraMetadata.CONTROL_MODE_AUTO);
+
+    captureBuilder.set(
+            CaptureRequest.CONTROL_AE_TARGET_FPS_RANGE,
+            new Range<Integer>(videoFps, videoFps)
+    );
+
     for (Surface outputSurface : outputSurfaces) {
       captureBuilder.addTarget(outputSurface);
     }

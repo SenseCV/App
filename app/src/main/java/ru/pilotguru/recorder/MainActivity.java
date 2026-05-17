@@ -239,19 +239,19 @@ public class MainActivity extends Activity {
           // Stop preview-only capture session, replace it with video recording session.
           cameraCaptureSession.stopRepeating();
           cameraCaptureSession.close();
-          /*final int displayRotationEnum = getWindowManager().getDefaultDisplay().getRotation();
-          final Surface videoRecorderSurface = recorder.start(effectiveCamcorderProfile(),
-              textViewFps,
-              textViewCamera,
-              displayRotationEnum,
-              getCameraCharacteristics());*/
+
           final int orientationHintDegrees = isLandscapeMode ? 0 : 90;
+
+          final CaptureSettings captureSettings =
+                  new CaptureSettings(PreferenceManager.getDefaultSharedPreferences(MainActivity.this));
 
           final Surface videoRecorderSurface = recorder.start(effectiveCamcorderProfile(),
                   textViewFps,
                   textViewCamera,
                   orientationHintDegrees,
+                  captureSettings.getVideoFps(),
                   getCameraCharacteristics());
+
           createCameraSession(cameraDevice,
                   Collections.singletonList(videoRecorderSurface),
               recorder.getSensorDataSaver());
