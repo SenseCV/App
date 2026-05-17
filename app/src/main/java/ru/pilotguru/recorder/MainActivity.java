@@ -81,7 +81,7 @@ public class MainActivity extends Activity {
   private TextureView videoPreviewTextureView;
 
   private TextView textViewCoords, textViewGpsStatus, textViewIMU, textViewElm327, textViewFps,
-          textViewCamera, textViewRecordingTimer;
+          textViewCamera, textViewRecordingTimer, textViewEsp32Status, textViewExternalButton;
   private PreviewCoordinatesTextUpdater coordinatesTextUpdater;
   private GPSStatusTextUpdater gpsStatusTextUpdater;
   private PreviewImuTextUpdater imuTextUpdater;
@@ -310,9 +310,6 @@ public class MainActivity extends Activity {
       throw new AssertionError("Rotate button not found in resources.");
     }
 
-    externalBluetoothSensorReceiver =
-            new ExternalBluetoothSensorReceiver(recorder.getSensorDataSaver());
-
     rotateButton.setOnClickListener(rotateButtonListener);
 
     textViewCoords = (TextView) findViewById(R.id.textview_coords);
@@ -335,6 +332,16 @@ public class MainActivity extends Activity {
     textViewCamera= (TextView) findViewById(R.id.textview_camera);
 
     textViewRecordingTimer = (TextView) findViewById(R.id.textview_recording_timer);
+
+    textViewEsp32Status = (TextView) findViewById(R.id.textview_esp32_status);
+    textViewExternalButton = (TextView) findViewById(R.id.textview_external_button);
+
+    externalBluetoothSensorReceiver =
+            new ExternalBluetoothSensorReceiver(
+                    MainActivity.this,
+                    recorder.getSensorDataSaver(),
+                    textViewEsp32Status,
+                    textViewExternalButton);
   }
 
   @Override

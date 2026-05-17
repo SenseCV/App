@@ -1,10 +1,14 @@
 package ru.pilotguru.recorder;
 
+import android.app.Activity;
 import android.bluetooth.BluetoothAdapter;
 import android.bluetooth.BluetoothDevice;
 import android.bluetooth.BluetoothSocket;
+import android.graphics.Color;
 import android.support.annotation.NonNull;
 import android.util.Log;
+import android.view.View;
+import android.widget.TextView;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -19,14 +23,25 @@ public class ExternalBluetoothSensorReceiver {
     private static final UUID SPP_UUID =
             UUID.fromString("00001101-0000-1000-8000-00805F9B34FB");
 
+    private final Activity activity;
     private final SensorDataSaver sensorDataSaver;
+    private final TextView textViewEsp32Status;
+    private final TextView textViewExternalButton;
 
     private BluetoothSocket socket;
     private Thread receiverThread;
     private boolean isRunning = false;
 
-    public ExternalBluetoothSensorReceiver(@NonNull SensorDataSaver sensorDataSaver) {
+    public ExternalBluetoothSensorReceiver(
+            @NonNull Activity activity,
+            @NonNull SensorDataSaver sensorDataSaver,
+            @NonNull TextView textViewEsp32Status,
+            @NonNull TextView textViewExternalButton) {
+
+        this.activity = activity;
         this.sensorDataSaver = sensorDataSaver;
+        this.textViewEsp32Status = textViewEsp32Status;
+        this.textViewExternalButton = textViewExternalButton;
     }
 
     public void start() {
@@ -35,6 +50,7 @@ public class ExternalBluetoothSensorReceiver {
         }
 
         isRunning = true;
+        setEsp32Status(false);
 
         receiverThread = new Thread(new Runnable() {
             @Override
@@ -48,6 +64,7 @@ public class ExternalBluetoothSensorReceiver {
 
     public void stop() {
         isRunning = false;
+        setEsp32Status(false);
 
         try {
             if (socket != null) {
@@ -63,6 +80,7 @@ public class ExternalBluetoothSensorReceiver {
 
         if (adapter == null) {
             Log.e(TAG, "Bluetooth não disponível neste aparelho");
+            setEsp32Status(false);
             return;
         }
 
@@ -70,6 +88,7 @@ public class ExternalBluetoothSensorReceiver {
 
         if (device == null) {
             Log.e(TAG, "ESP32 não encontrado. Faça o pareamento com SenseCV_ESP32 primeiro.");
+            setEsp32Status(false);
             return;
         }
 
@@ -79,6 +98,7 @@ public class ExternalBluetoothSensorReceiver {
             socket.connect();
 
             Log.d(TAG, "Conectado ao ESP32");
+            setEsp32Status(true);
 
             BufferedReader reader =
                     new BufferedReader(new InputStreamReader(socket.getInputStream()));
@@ -94,6 +114,7 @@ public class ExternalBluetoothSensorReceiver {
                     int buttonValue = Integer.parseInt(line);
 
                     sensorDataSaver.writeExternalButtonValue(buttonValue);
+                    setExternalButtonValue(buttonValue);
 
                 } catch (NumberFormatException e) {
                     Log.e(TAG, "Valor inválido recebido do ESP32: " + line);
@@ -102,7 +123,35 @@ public class ExternalBluetoothSensorReceiver {
 
         } catch (IOException e) {
             Log.e(TAG, "Erro na conexão Bluetooth com ESP32", e);
+            setEsp32Status(false);
         }
+    }
+
+    private void setEsp32Status(final boolean connected) {
+        activity.runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                if (connected) {
+                    textViewEsp32Status.setText("ESP32: ON");
+                    textViewEsp32Status.setTextColor(Color.GREEN);
+                    textViewExternalButton.setVisibility(View.VISIBLE);
+                } else {
+                    textViewEsp32Status.setText("ESP32: OFF");
+                    textViewEsp32Status.setTextColor(Color.RED);
+                    textViewExternalButton.setVisibility(View.GONE);
+                    textViewExternalButton.setText("Obstáculo: 0");
+                }
+            }
+        });
+    }
+
+    private void setExternalButtonValue(final int buttonValue) {
+        activity.runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                textViewExternalButton.setText("Obstáculo: " + buttonValue);
+            }
+        });
     }
 
     private BluetoothDevice findPairedDevice(BluetoothAdapter adapter) {

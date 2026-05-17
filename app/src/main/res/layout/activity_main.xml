@@ -128,4 +128,31 @@
         android:textStyle="bold"
         android:visibility="gone" />
 
+    <TextView
+        android:id="@+id/textview_esp32_status"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_below="@id/textview_recording_timer"
+        android:layout_alignLeft="@id/textview_recording_timer"
+        android:layout_alignStart="@id/textview_recording_timer"
+        android:layout_marginTop="4dp"
+        android:text="ESP32: OFF"
+        android:textColor="#FF0000"
+        android:textSize="14sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/textview_external_button"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_below="@id/textview_esp32_status"
+        android:layout_alignLeft="@id/textview_esp32_status"
+        android:layout_alignStart="@id/textview_esp32_status"
+        android:layout_marginTop="4dp"
+        android:text="Obstáculo: 0"
+        android:textColor="#00FF00"
+        android:textSize="14sp"
+        android:textStyle="bold"
+        android:visibility="gone" />
+
 </RelativeLayout>
