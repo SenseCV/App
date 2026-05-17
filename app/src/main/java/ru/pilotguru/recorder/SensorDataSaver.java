@@ -48,11 +48,13 @@ public class SensorDataSaver extends CameraCaptureSession.CaptureCallback implem
   public static final String PRESSURES = "pressures";
   public static final String MAGNETIC_FIELDS = "magnetometer";
 
+  public static final String EXTERNAL_SENSORS = "external_sensors";
+
   public static final String TIME_USEC = "time_usec";
 
   private JsonWriter rotationsWriter = null, accelerationsWriter = null, locationsWriter = null,
           gpsStatusWriter = null, framesWriter = null, elm327Writer = null, pressuresWriter = null,
-          magneticFieldsWriter = null;
+          magneticFieldsWriter = null, externalSensorsWriter = null;
   private List<String> jsonFiles = new LinkedList<>();
 
   private boolean isRecording = false;
@@ -64,6 +66,8 @@ public class SensorDataSaver extends CameraCaptureSession.CaptureCallback implem
   private final Lock frameCaptureLock = recordingStatusLock.readLock();
   private final Lock pressuresLock = recordingStatusLock.readLock();
   private final Lock magneticFieldsLock = recordingStatusLock.readLock();
+
+  private final Lock externalSensorsLock = recordingStatusLock.readLock();
   private final Lock elm327Lock = recordingStatusLock.readLock();
   private final Lock recordingStatusChangeLock = recordingStatusLock.writeLock();
 
@@ -168,6 +172,7 @@ public class SensorDataSaver extends CameraCaptureSession.CaptureCallback implem
       framesWriter = initJsonListWriter(recordingDir, FRAMES);
       //pressuresWriter = initJsonListWriter(recordingDir, PRESSURES);
       magneticFieldsWriter = initJsonListWriter(recordingDir, MAGNETIC_FIELDS);
+      externalSensorsWriter = initJsonListWriter(recordingDir, EXTERNAL_SENSORS);
       //elm327Writer = initJsonListWriter(recordingDir, CAN_FRAMES);
     } finally {
       recordingStatusChangeLock.unlock();
@@ -220,6 +225,7 @@ public class SensorDataSaver extends CameraCaptureSession.CaptureCallback implem
     //finishJsonListWriter(pressuresWriter, PRESSURES);
     finishJsonListWriter(magneticFieldsWriter, MAGNETIC_FIELDS);
     finishJsonListWriter(framesWriter, FRAMES);
+    finishJsonListWriter(externalSensorsWriter, EXTERNAL_SENSORS);
     //finishJsonListWriter(elm327Writer, CAN_FRAMES);
     MediaScannerConnection.scanFile(context, jsonFiles.toArray(new String[0]), null, null);
     jsonFiles.clear();
@@ -405,6 +411,25 @@ public class SensorDataSaver extends CameraCaptureSession.CaptureCallback implem
       Errors.dieOnException(parentActivity, e, "Error writing frames timestamps JSON.");
     } finally {
       frameCaptureLock.unlock();
+    }
+  }
+
+  public void writeExternalButtonValue(int buttonValue) {
+    try {
+      externalSensorsLock.lock();
+
+      if (isRecording && externalSensorsWriter != null) {
+        final long timeUsec = TimeUnit.NANOSECONDS.toMicros(SystemClock.elapsedRealtimeNanos());
+
+        externalSensorsWriter.beginObject();
+        externalSensorsWriter.name("button").value(buttonValue);
+        externalSensorsWriter.name(TIME_USEC).value(timeUsec);
+        externalSensorsWriter.endObject();
+      }
+    } catch (IOException e) {
+      Errors.dieOnException(parentActivity, e, "Error writing external sensors JSON.");
+    } finally {
+      externalSensorsLock.unlock();
     }
   }
 }

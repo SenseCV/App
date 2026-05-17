@@ -104,6 +104,8 @@ public class MainActivity extends Activity {
   private CameraDevice cameraDevice;
   private CameraCaptureSession cameraCaptureSession;
 
+  private ExternalBluetoothSensorReceiver externalBluetoothSensorReceiver;
+
   private SensorAndVideoRecorder recorder = new SensorAndVideoRecorder(this,
       new File(Environment.getExternalStorageDirectory(), "SenseCV"));
 
@@ -177,6 +179,8 @@ public class MainActivity extends Activity {
         cameraCaptureSession.stopRepeating();
         cameraCaptureSession.close();
         recorder.stop(this);
+        externalBluetoothSensorReceiver.stop();
+
 
         // Update buttons status.
         takePictureButton.setImageResource(R.mipmap.icon_rec);
@@ -252,6 +256,8 @@ public class MainActivity extends Activity {
                   captureSettings.getVideoFps(),
                   getCameraCharacteristics());
 
+          externalBluetoothSensorReceiver.start();
+
           createCameraSession(cameraDevice,
                   Collections.singletonList(videoRecorderSurface),
               recorder.getSensorDataSaver());
@@ -303,6 +309,9 @@ public class MainActivity extends Activity {
     if (rotateButton == null) {
       throw new AssertionError("Rotate button not found in resources.");
     }
+
+    externalBluetoothSensorReceiver =
+            new ExternalBluetoothSensorReceiver(recorder.getSensorDataSaver());
 
     rotateButton.setOnClickListener(rotateButtonListener);
 
