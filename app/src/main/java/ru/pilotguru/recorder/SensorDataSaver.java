@@ -46,7 +46,7 @@ public class SensorDataSaver extends CameraCaptureSession.CaptureCallback implem
   public static final String FRAMES = "frames";
   public static final String CAN_FRAMES = "can_frames";
   public static final String PRESSURES = "pressures";
-  public static final String MAGNETIC_FIELDS = "magnetic_fields";
+  public static final String MAGNETIC_FIELDS = "magnetometer";
 
   public static final String TIME_USEC = "time_usec";
 
@@ -166,9 +166,9 @@ public class SensorDataSaver extends CameraCaptureSession.CaptureCallback implem
       locationsWriter = initJsonListWriter(recordingDir, LOCATIONS);
       gpsStatusWriter = initJsonListWriter(recordingDir, GPS_STATUS);
       framesWriter = initJsonListWriter(recordingDir, FRAMES);
-      pressuresWriter = initJsonListWriter(recordingDir, PRESSURES);
+      //pressuresWriter = initJsonListWriter(recordingDir, PRESSURES);
       magneticFieldsWriter = initJsonListWriter(recordingDir, MAGNETIC_FIELDS);
-      elm327Writer = initJsonListWriter(recordingDir, CAN_FRAMES);
+      //elm327Writer = initJsonListWriter(recordingDir, CAN_FRAMES);
     } finally {
       recordingStatusChangeLock.unlock();
     }
@@ -217,10 +217,10 @@ public class SensorDataSaver extends CameraCaptureSession.CaptureCallback implem
     finishJsonListWriter(accelerationsWriter, ACCELERATIONS);
     finishJsonListWriter(locationsWriter, LOCATIONS);
     finishJsonListWriter(gpsStatusWriter, GPS_STATUS);
-    finishJsonListWriter(pressuresWriter, PRESSURES);
+    //finishJsonListWriter(pressuresWriter, PRESSURES);
     finishJsonListWriter(magneticFieldsWriter, MAGNETIC_FIELDS);
     finishJsonListWriter(framesWriter, FRAMES);
-    finishJsonListWriter(elm327Writer, CAN_FRAMES);
+    //finishJsonListWriter(elm327Writer, CAN_FRAMES);
     MediaScannerConnection.scanFile(context, jsonFiles.toArray(new String[0]), null, null);
     jsonFiles.clear();
 
