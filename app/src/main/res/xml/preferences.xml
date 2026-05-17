@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
+<PreferenceScreen xmlns:tools="http://schemas.android.com/tools"
+    xmlns:android="http://schemas.android.com/apk/res/android">
     <Preference
         android:key="about"
         android:title="About">
@@ -69,7 +70,8 @@
         android:key="pref_elm327_devices"
         android:summary="%s"
         android:title="ELM327 OBD-II Bluetooth device"
-        android:visibility="gone" />
+        android:visibility="gone"
+        tools:visibility="gone" />
 
     <EditTextPreference
         android:layout_width="wrap_content"
@@ -79,23 +81,27 @@
         android:selectAllOnFocus="true"
         android:singleLine="true"
         android:title="CAN ID filter"
-        android:visibility="gone" />
+        android:visibility="gone"
+        tools:visibility="gone" />
     <EditTextPreference
         android:defaultValue="@string/settings_can_id_mask_default_value"
         android:key="pref_can_id_mask"
         android:selectAllOnFocus="true"
         android:singleLine="true"
         android:title="CAN ID mask"
-        android:visibility="gone" />
+        android:visibility="gone"
+        tools:visibility="gone" />
     <CheckBoxPreference
         android:defaultValue="false"
         android:key="pref_log_pressures"
         android:title="Log barometer readings"
-        android:visibility="gone" />
+        android:visibility="gone"
+        tools:visibility="gone" />
     <Preference
         android:key="probe"
         android:title="Probe Camera2 Features"
-        android:visibility="gone">
+        android:visibility="gone"
+        tools:visibility="gone">
         <intent android:action="ProbeView" />
     </Preference>
 

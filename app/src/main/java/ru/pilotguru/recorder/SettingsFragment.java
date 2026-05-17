@@ -37,12 +37,26 @@ public class SettingsFragment extends PreferenceFragment implements
     SharedPreferences.OnSharedPreferenceChangeListener {
   CameraCharacteristics characteristics = null;
 
+  private void hidePreference(String key) {
+    Preference preference = findPreference(key);
+
+    if (preference != null) {
+      getPreferenceScreen().removePreference(preference);
+    }
+  }
+
   @Override
   public void onCreate(Bundle savedInstanceState) {
     super.onCreate(savedInstanceState);
 
     // Load the preferences from an XML resource
     addPreferencesFromResource(R.xml.preferences);
+
+    hidePreference("pref_elm327_devices");
+    hidePreference("pref_can_id_filter");
+    hidePreference("pref_can_id_mask");
+    hidePreference("pref_log_pressures");
+    hidePreference("probe");
 
     getPreferenceScreen().getSharedPreferences().registerOnSharedPreferenceChangeListener(this);
 
@@ -65,7 +79,7 @@ public class SettingsFragment extends PreferenceFragment implements
     });
 
     populateResolutionList((ListPreference) findPreference(SettingsConstants.PREF_RESOLUTIONS));
-    populateObdiiDeviceList((ListPreference) findPreference(SettingsConstants.PREF_ELM327_DEVICES));
+    //populateObdiiDeviceList((ListPreference) findPreference(SettingsConstants.PREF_ELM327_DEVICES));
     populateWhitebalanceList();
     populateIsoList(null);
 
