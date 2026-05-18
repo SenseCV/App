@@ -60,6 +60,17 @@ public class SettingsFragment extends PreferenceFragment implements
 
     getPreferenceScreen().getSharedPreferences().registerOnSharedPreferenceChangeListener(this);
 
+    Preference frontThresholdPreference =
+            findPreference(SettingsConstants.PREF_FRONT_OBSTACLE_THRESHOLD_CM);
+
+    if (frontThresholdPreference != null) {
+      String value = getPreferenceScreen()
+              .getSharedPreferences()
+              .getString(SettingsConstants.PREF_FRONT_OBSTACLE_THRESHOLD_CM, "150");
+
+      frontThresholdPreference.setSummary(value + " cm");
+    }
+
     final CameraManager manager =
         (CameraManager) getActivity().getSystemService(Context.CAMERA_SERVICE);
     try {
@@ -198,7 +209,13 @@ public class SettingsFragment extends PreferenceFragment implements
       return;
     } else {
       final SharedPreferences sharedPrefs = getPreferenceManager().getSharedPreferences();
-      preference.setSummary(sharedPrefs.getString(key, "Default"));
+      String value = sharedPrefs.getString(key, "Default");
+
+      if (SettingsConstants.PREF_FRONT_OBSTACLE_THRESHOLD_CM.equals(key)) {
+        preference.setSummary(value + " cm");
+      } else {
+        preference.setSummary(value);
+      }
     }
   }
 }

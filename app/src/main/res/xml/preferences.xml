@@ -18,12 +18,21 @@
 
     <ListPreference
         android:key="pref_video_fps"
-        android:title="FPS da gravação"
-        android:dialogTitle="FPS da gravação"
+        android:title="Recording FPS"
+        android:dialogTitle="Recording FPS"
         android:summary="%s"
         android:entries="@array/video_fps_entries"
         android:entryValues="@array/video_fps_values"
         android:defaultValue="@string/video_fps_default_value" />
+
+    <EditTextPreference
+        android:key="pref_front_obstacle_threshold_cm"
+        android:title="Front obstacle threshold (cm)"
+        android:dialogTitle="Front obstacle threshold"
+        android:summary="150 cm"
+        android:defaultValue="@string/front_obstacle_threshold_default_value"
+        android:inputType="numberDecimal"
+        android:singleLine="true" />
 
     <CheckBoxPreference
         android:key="pref_autofocus"
