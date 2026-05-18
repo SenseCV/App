@@ -11,6 +11,8 @@ import java.util.Locale;
 public class PreviewImuTextUpdater extends TimeSpacedUpdater implements SensorEventListener {
   private final float[] rotation = {0, 0, 0};
   private final float[] acceleration = {0, 0, 0};
+  private final float[] magneticField = {0, 0, 0};
+
   private final TextView textViewImu;
 
   public PreviewImuTextUpdater(long minUpdateIntervalNanos, @NonNull TextView textViewImu) {
@@ -21,16 +23,20 @@ public class PreviewImuTextUpdater extends TimeSpacedUpdater implements SensorEv
   @Override
   public void doUpdate(long currentTimeNanos) {
     final String imuText = String.format(
-        Locale.US,
-        "IMU: " + "\n" +
-                "  giros x %.01f  y %.01f  z %.01f " + "\n" +
-                "  accel x %.01f  y %.01f  z %.01f",
-        rotation[0],
-        rotation[1],
-        rotation[2],
-        acceleration[0],
-        acceleration[1],
-        acceleration[2]);
+            Locale.US,
+            "IMU: " + "\n" +
+                    "  gyros x %.01f  y %.01f  z %.01f " + "\n" +
+                    "  accel x %.01f  y %.01f  z %.01f" + "\n" +
+                    "  magn x %.01f  y %.01f  z %.01f",
+            rotation[0],
+            rotation[1],
+            rotation[2],
+            acceleration[0],
+            acceleration[1],
+            acceleration[2],
+            magneticField[0],
+            magneticField[1],
+            magneticField[2]);
     textViewImu.setText(imuText);
   }
 
@@ -38,13 +44,20 @@ public class PreviewImuTextUpdater extends TimeSpacedUpdater implements SensorEv
   public void onSensorChanged(SensorEvent event) {
     switch (event.sensor.getType()) {
       case Sensor.TYPE_GYROSCOPE:
-        System.arraycopy(event.values, 0, rotation, 0, 3);  // x, y, z
+        System.arraycopy(event.values, 0, rotation, 0, 3);
         maybeUpdate(event.timestamp);
         break;
+
       case Sensor.TYPE_ACCELEROMETER:
-        System.arraycopy(event.values, 0, acceleration, 0, 3);  // x, y, z
+        System.arraycopy(event.values, 0, acceleration, 0, 3);
         maybeUpdate(event.timestamp);
         break;
+
+      case Sensor.TYPE_MAGNETIC_FIELD:
+        System.arraycopy(event.values, 0, magneticField, 0, 3);
+        maybeUpdate(event.timestamp);
+        break;
+
       default:
         break;
     }

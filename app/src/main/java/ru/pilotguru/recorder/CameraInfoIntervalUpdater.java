@@ -69,12 +69,19 @@ class CameraInfoIntervalUpdater extends TimeSpacedUpdater {
     final double gbAvailable = ((double) bytesAvailable) * 1e-9;
     final String focalLengthText = getFocalLengthText(
             captureResult.get(CaptureResult.CONTROL_AF_MODE), captureResult.get(CaptureResult.LENS_FOCUS_DISTANCE));
+    /*
     final String cameraText = String.format(
             Locale.US,
             "FOC: %s,  ISO: %s,  WB: %s,  Free space: %.02f Gb",
             focalLengthText,
             getIsoSensitivity(captureResult),
             StringConverters.whiteBalanceModeToString(whiteBalanceMode),
+            gbAvailable);
+    */
+
+    final String cameraText = String.format(
+            Locale.US,
+            "Storage: %.02f GB free",
             gbAvailable);
     textViewCamera.setText(cameraText);
   }
