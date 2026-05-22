@@ -81,8 +81,7 @@ public class MainActivity extends Activity {
   private TextureView videoPreviewTextureView;
 
   private TextView textViewCoords, textViewGpsStatus, textViewIMU, textViewElm327, textViewFps,
-          textViewCamera, textViewRecordingTimer, textViewEsp32Status, textViewExternalButton,
-          textViewFrontDistance, textViewFrontObstacleAlert;
+          textViewCamera, textViewRecordingTimer, textViewEsp32Status, textViewExternalButton;
   private PreviewCoordinatesTextUpdater coordinatesTextUpdater;
   private GPSStatusTextUpdater gpsStatusTextUpdater;
   private PreviewImuTextUpdater imuTextUpdater;
@@ -336,8 +335,8 @@ public class MainActivity extends Activity {
 
     textViewEsp32Status = (TextView) findViewById(R.id.textview_esp32_status);
     textViewExternalButton = (TextView) findViewById(R.id.textview_external_button);
-    textViewFrontDistance = (TextView) findViewById(R.id.textview_front_distance);
-    textViewFrontObstacleAlert = (TextView) findViewById(R.id.textview_front_obstacle_alert);
+    //textViewFrontDistance = (TextView) findViewById(R.id.textview_front_distance);
+    //textViewFrontObstacleAlert = (TextView) findViewById(R.id.textview_front_obstacle_alert);
 
 
     externalBluetoothSensorReceiver =
@@ -345,9 +344,7 @@ public class MainActivity extends Activity {
                     MainActivity.this,
                     recorder.getSensorDataSaver(),
                     textViewEsp32Status,
-                    textViewExternalButton,
-                    textViewFrontDistance,
-                    textViewFrontObstacleAlert);
+                    textViewExternalButton);
 
     //externalBluetoothSensorReceiver.start();
   }

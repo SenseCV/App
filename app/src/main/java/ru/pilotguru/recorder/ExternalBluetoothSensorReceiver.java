@@ -16,11 +16,6 @@ import java.io.InputStreamReader;
 import java.util.Set;
 import java.util.UUID;
 
-import android.content.SharedPreferences;
-import android.preference.PreferenceManager;
-
-import static ru.pilotguru.recorder.SettingsConstants.PREF_FRONT_OBSTACLE_THRESHOLD_CM;
-
 public class ExternalBluetoothSensorReceiver {
     private static final String TAG = "EXT_BT_SENSOR";
     private static final String DEVICE_NAME = "SenseCV_ESP32";
@@ -33,9 +28,6 @@ public class ExternalBluetoothSensorReceiver {
     private final TextView textViewEsp32Status;
     private final TextView textViewExternalButton;
 
-    private final TextView textViewFrontDistance;
-    private final TextView textViewFrontObstacleAlert;
-
     private BluetoothSocket socket;
     private Thread receiverThread;
     private boolean isRunning = false;
@@ -44,16 +36,12 @@ public class ExternalBluetoothSensorReceiver {
             @NonNull Activity activity,
             @NonNull SensorDataSaver sensorDataSaver,
             @NonNull TextView textViewEsp32Status,
-            @NonNull TextView textViewExternalButton,
-            @NonNull TextView textViewFrontDistance,
-            @NonNull TextView textViewFrontObstacleAlert) {
+            @NonNull TextView textViewExternalButton) {
 
         this.activity = activity;
         this.sensorDataSaver = sensorDataSaver;
         this.textViewEsp32Status = textViewEsp32Status;
         this.textViewExternalButton = textViewExternalButton;
-        this.textViewFrontDistance = textViewFrontDistance;
-        this.textViewFrontObstacleAlert = textViewFrontObstacleAlert;
     }
 
     public void start() {
@@ -123,27 +111,10 @@ public class ExternalBluetoothSensorReceiver {
                 Log.d(TAG, "Recebido do ESP32: " + line);
 
                 try {
-                    String[] parts = line.split(";");
+                    int buttonValue = Integer.parseInt(line);
 
-                    if (parts.length == 4) {
-                        int buttonValue = Integer.parseInt(parts[0]);
-                        double distanceFrontCm = Double.parseDouble(parts[1]);
-                        double distanceLeftCm = Double.parseDouble(parts[2]);
-                        double distanceRightCm = Double.parseDouble(parts[3]);
-
-                        sensorDataSaver.writeExternalSensorValues(
-                                buttonValue,
-                                distanceFrontCm,
-                                distanceLeftCm,
-                                distanceRightCm
-                        );
-
-                        setExternalButtonValue(buttonValue);
-                        updateFrontDistanceAlert(distanceFrontCm);
-
-                    } else {
-                        Log.e(TAG, "Formato inválido recebido do ESP32: " + line);
-                    }
+                    sensorDataSaver.writeExternalButtonValue(buttonValue);
+                    setExternalButtonValue(buttonValue);
 
                 } catch (NumberFormatException e) {
                     Log.e(TAG, "Valor inválido recebido do ESP32: " + line);
@@ -169,9 +140,6 @@ public class ExternalBluetoothSensorReceiver {
                     textViewEsp32Status.setTextColor(Color.RED);
                     textViewExternalButton.setVisibility(View.GONE);
                     textViewExternalButton.setText("Obstacle: 0");
-                    textViewFrontDistance.setVisibility(View.GONE);
-                    textViewFrontObstacleAlert.setVisibility(View.GONE);
-                    textViewFrontDistance.setText("Front: -- cm");
                 }
             }
         });
@@ -184,53 +152,6 @@ public class ExternalBluetoothSensorReceiver {
                 textViewExternalButton.setText("Obstacle: " + buttonValue);
             }
         });
-    }
-
-    private void updateFrontDistanceAlert(final double distanceFrontCm) {
-        activity.runOnUiThread(new Runnable() {
-            @Override
-            public void run() {
-                double thresholdCm = getFrontObstacleThresholdCm();
-
-                if (distanceFrontCm < 0) {
-                    textViewFrontDistance.setText("Front: no reading");
-                    textViewFrontDistance.setVisibility(View.VISIBLE);
-                    textViewFrontObstacleAlert.setVisibility(View.GONE);
-                    return;
-                }
-
-                textViewFrontDistance.setText(
-                        String.format(java.util.Locale.US, "Front: %.0f cm", distanceFrontCm)
-                );
-
-                textViewFrontDistance.setVisibility(View.VISIBLE);
-
-                if (distanceFrontCm <= thresholdCm) {
-                    textViewFrontObstacleAlert.setVisibility(View.VISIBLE);
-                } else {
-                    textViewFrontObstacleAlert.setVisibility(View.GONE);
-                }
-            }
-        });
-    }
-
-    private double getFrontObstacleThresholdCm() {
-        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(activity);
-
-        String value = prefs.getString(PREF_FRONT_OBSTACLE_THRESHOLD_CM, "150");
-
-        try {
-            double threshold = Double.parseDouble(value);
-
-            if (threshold <= 0) {
-                return 150.0;
-            }
-
-            return threshold;
-
-        } catch (NumberFormatException e) {
-            return 150.0;
-        }
     }
 
     private BluetoothDevice findPairedDevice(BluetoothAdapter adapter) {

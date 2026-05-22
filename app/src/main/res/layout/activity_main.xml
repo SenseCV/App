@@ -155,6 +155,7 @@
         android:textStyle="bold"
         android:visibility="gone" />
 
+    <!--
     <TextView
         android:id="@+id/textview_front_distance"
         android:layout_width="wrap_content"
@@ -163,7 +164,7 @@
         android:layout_alignLeft="@id/textview_external_button"
         android:layout_alignStart="@id/textview_external_button"
         android:layout_marginTop="4dp"
-        android:text="Front: -- cm"
+        android:text="Front: - cm"
         android:textColor="#00FF00"
         android:textSize="14sp"
         android:textStyle="bold"
@@ -182,5 +183,7 @@
         android:textSize="14sp"
         android:textStyle="bold"
         android:visibility="gone" />
+
+    -->
 
 </RelativeLayout>

@@ -414,7 +414,7 @@ public class SensorDataSaver extends CameraCaptureSession.CaptureCallback implem
     }
   }
 
-  public void writeExternalSensorValues(
+  /*public void writeExternalSensorValues(
           int buttonValue,
           double distanceFrontCm,
           double distanceLeftCm,
@@ -440,4 +440,25 @@ public class SensorDataSaver extends CameraCaptureSession.CaptureCallback implem
       externalSensorsLock.unlock();
     }
   }
+ */
+
+  public void writeExternalButtonValue(int buttonValue) {
+    try {
+      externalSensorsLock.lock();
+
+      if (isRecording && externalSensorsWriter != null) {
+        final long timeUsec = TimeUnit.NANOSECONDS.toMicros(SystemClock.elapsedRealtimeNanos());
+
+        externalSensorsWriter.beginObject();
+        externalSensorsWriter.name("button").value(buttonValue);
+        externalSensorsWriter.name(TIME_USEC).value(timeUsec);
+        externalSensorsWriter.endObject();
+      }
+    } catch (IOException e) {
+      Errors.dieOnException(parentActivity, e, "Error writing external sensors JSON.");
+    } finally {
+      externalSensorsLock.unlock();
+    }
+  }
+
 }

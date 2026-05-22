@@ -25,6 +25,7 @@
         android:entryValues="@array/video_fps_values"
         android:defaultValue="@string/video_fps_default_value" />
 
+    <!--
     <EditTextPreference
         android:key="pref_front_obstacle_threshold_cm"
         android:title="Front obstacle threshold (cm)"
@@ -33,6 +34,7 @@
         android:defaultValue="@string/front_obstacle_threshold_default_value"
         android:inputType="numberDecimal"
         android:singleLine="true" />
+    -->
 
     <CheckBoxPreference
         android:key="pref_autofocus"
