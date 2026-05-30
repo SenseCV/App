@@ -20,9 +20,91 @@
             android:id="@+id/video_preview_grid"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:visibility="gone"/>
+            android:visibility="gone" />
 
     </FrameLayout>
+
+    <LinearLayout
+        android:id="@+id/overlay_info_panel"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_alignParentStart="true"
+        android:layout_alignParentTop="true"
+        android:layout_marginStart="8dp"
+        android:layout_marginTop="8dp"
+        android:background="@drawable/overlay_panel_background"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/textview_coords"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="COORDS: "
+            android:textColor="#00ff00"
+            android:textSize="13sp" />
+
+        <TextView
+            android:id="@+id/textview_gps_status"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="GPS status: "
+            android:textColor="#00ff00"
+            android:textSize="13sp" />
+
+        <TextView
+            android:id="@+id/textview_imu"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="IMU: "
+            android:textColor="#00ff00"
+            android:textSize="13sp" />
+
+        <TextView
+            android:id="@+id/textview_fps"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="FPS"
+            android:textColor="#00ff00"
+            android:textSize="13sp" />
+
+        <TextView
+            android:id="@+id/textview_camera"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Camera:"
+            android:textColor="#00ff00"
+            android:textSize="13sp" />
+
+        <TextView
+            android:id="@+id/textview_recording_timer"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Tempo: 00:00"
+            android:textColor="#00FF00"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/textview_esp32_status"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="ESP32: OFF"
+            android:textColor="#FF0000"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/textview_external_button"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Obstacle: 0"
+            android:textColor="#00FF00"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            android:visibility="gone" />
+
+    </LinearLayout>
 
     <TextView
         android:id="@+id/textview_battery"
@@ -33,52 +115,9 @@
         android:visibility="invisible" />
 
     <TextView
-        android:id="@+id/textview_coords"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_below="@id/textview_battery"
-        android:text="COORDS: "
-        android:textColor="#00ff00" />
-
-    <TextView
-        android:id="@+id/textview_gps_status"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_below="@id/textview_coords"
-        android:text="GPS status: "
-        android:textColor="#00ff00" />
-
-
-    <TextView
-        android:id="@+id/textview_imu"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_below="@id/textview_gps_status"
-        android:text="IMU: "
-        android:textColor="#00ff00" />
-
-
-    <TextView
-        android:id="@+id/textview_fps"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_below="@id/textview_imu"
-        android:text="FPS"
-        android:textColor="#00ff00" />
-
-    <TextView
-        android:id="@+id/textview_camera"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_below="@id/textview_fps"
-        android:text="Camera:"
-        android:textColor="#00ff00" />
-
-    <TextView
         android:id="@+id/textview_elm327"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_below="@id/textview_camera"
         android:text="OBD"
         android:textColor="#ff0000"
         android:visibility="invisible" />
@@ -114,77 +153,5 @@
         android:padding="12dp"
         android:contentDescription="Girar câmera"
         android:src="@android:drawable/ic_menu_rotate" />
-
-    <TextView
-        android:id="@+id/textview_recording_timer"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_below="@id/textview_camera"
-        android:layout_alignLeft="@id/textview_camera"
-        android:layout_alignStart="@id/textview_camera"
-        android:layout_marginTop="4dp"
-        android:text="Tempo: 00:00"
-        android:textColor="#00FF00"
-        android:textSize="14sp"
-        android:textStyle="bold"
-        android:visibility="gone" />
-
-    <TextView
-        android:id="@+id/textview_esp32_status"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_below="@id/textview_recording_timer"
-        android:layout_alignLeft="@id/textview_recording_timer"
-        android:layout_alignStart="@id/textview_recording_timer"
-        android:layout_marginTop="4dp"
-        android:text="ESP32: OFF"
-        android:textColor="#FF0000"
-        android:textSize="14sp"
-        android:textStyle="bold" />
-
-    <TextView
-        android:id="@+id/textview_external_button"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_below="@id/textview_esp32_status"
-        android:layout_alignLeft="@id/textview_esp32_status"
-        android:layout_alignStart="@id/textview_esp32_status"
-        android:layout_marginTop="4dp"
-        android:text="Obstáculo: 0"
-        android:textColor="#00FF00"
-        android:textSize="14sp"
-        android:textStyle="bold"
-        android:visibility="gone" />
-
-    <!--
-    <TextView
-        android:id="@+id/textview_front_distance"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_below="@id/textview_external_button"
-        android:layout_alignLeft="@id/textview_external_button"
-        android:layout_alignStart="@id/textview_external_button"
-        android:layout_marginTop="4dp"
-        android:text="Front: - cm"
-        android:textColor="#00FF00"
-        android:textSize="14sp"
-        android:textStyle="bold"
-        android:visibility="gone" />
-
-    <TextView
-        android:id="@+id/textview_front_obstacle_alert"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_below="@id/textview_front_distance"
-        android:layout_alignLeft="@id/textview_external_button"
-        android:layout_alignStart="@id/textview_external_button"
-        android:layout_marginTop="4dp"
-        android:text="🔴 Start deviation"
-        android:textColor="#FF0000"
-        android:textSize="14sp"
-        android:textStyle="bold"
-        android:visibility="gone" />
-
-    -->
 
 </RelativeLayout>
