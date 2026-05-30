@@ -61,4 +61,13 @@
     <string name="video_fps_default_value">30</string>
 
     <string name="front_obstacle_threshold_default_value">150</string>
+
+    <string-array name="camera_id_entries">
+        <item>Back camera 0</item>
+    </string-array>
+
+    <string-array name="camera_id_values">
+        <item>0</item>
+    </string-array>
+
 </resources>

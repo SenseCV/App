@@ -25,6 +25,15 @@
         android:entryValues="@array/video_fps_values"
         android:defaultValue="@string/video_fps_default_value" />
 
+    <ListPreference
+        android:key="pref_camera_id"
+        android:title="Camera Lens"
+        android:dialogTitle="Camera Lens"
+        android:summary="%s"
+        android:entries="@array/camera_id_entries"
+        android:entryValues="@array/camera_id_values"
+        android:defaultValue="0" />
+
     <!--
     <EditTextPreference
         android:key="pref_front_obstacle_threshold_cm"

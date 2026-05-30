@@ -347,6 +347,7 @@ public class MainActivity extends Activity {
                     textViewExternalButton);
 
     //externalBluetoothSensorReceiver.start();
+    //showAvailableCamerasToast();
   }
 
   @Override
@@ -500,6 +501,59 @@ public class MainActivity extends Activity {
     locationManager.unregisterGnssStatusCallback(dataSaver.gpsStatusSaver);
   }
 
+  //remover depois - funcao para ver as cameras do celular.
+  private void showAvailableCamerasToast() {
+    try {
+      CameraManager cameraManager = (CameraManager) getSystemService(Context.CAMERA_SERVICE);
+
+      StringBuilder builder = new StringBuilder();
+      builder.append("Available cameras:\n");
+
+      for (String id : cameraManager.getCameraIdList()) {
+        CameraCharacteristics characteristics = cameraManager.getCameraCharacteristics(id);
+
+        Integer lensFacing = characteristics.get(CameraCharacteristics.LENS_FACING);
+        float[] focalLengths = characteristics.get(CameraCharacteristics.LENS_INFO_AVAILABLE_FOCAL_LENGTHS);
+
+        String facingText = "UNKNOWN";
+
+        if (lensFacing != null) {
+          if (lensFacing == CameraCharacteristics.LENS_FACING_BACK) {
+            facingText = "BACK";
+          } else if (lensFacing == CameraCharacteristics.LENS_FACING_FRONT) {
+            facingText = "FRONT";
+          } else if (lensFacing == CameraCharacteristics.LENS_FACING_EXTERNAL) {
+            facingText = "EXTERNAL";
+          }
+        }
+
+        builder.append("ID: ")
+                .append(id)
+                .append(" | ")
+                .append(facingText);
+
+        if (focalLengths != null && focalLengths.length > 0) {
+          builder.append(" | focal: ");
+
+          for (int i = 0; i < focalLengths.length; i++) {
+            builder.append(focalLengths[i]);
+
+            if (i < focalLengths.length - 1) {
+              builder.append(", ");
+            }
+          }
+        }
+
+        builder.append("\n");
+      }
+
+      Toast.makeText(this, builder.toString(), Toast.LENGTH_LONG).show();
+
+    } catch (CameraAccessException e) {
+      Toast.makeText(this, "Erro ao listar câmeras", Toast.LENGTH_LONG).show();
+    }
+  }
+
   private synchronized void maybeConnectCamera() {
     if (isCameraOpened || !isPreviewTextureAvailable || !isHaveAllPermissions()) {
       return;
@@ -507,7 +561,15 @@ public class MainActivity extends Activity {
 
     try {
       final CameraManager cameraManager = (CameraManager) getSystemService(Context.CAMERA_SERVICE);
-      final String cameraId = cameraManager.getCameraIdList()[0];
+
+      final SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(this);
+      String cameraId = prefs.getString(SettingsConstants.PREF_CAMERA_ID, "0");
+
+      if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA)
+              != PackageManager.PERMISSION_GRANTED) {
+        return;
+      }
+
       cameraManager.openCamera(cameraId, cameraStatePreviewCallback, null);
       settingsButton.setOnClickListener(settingsButtonListener);
       isCameraOpened = true;

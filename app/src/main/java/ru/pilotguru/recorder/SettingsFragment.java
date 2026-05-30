@@ -90,6 +90,7 @@ public class SettingsFragment extends PreferenceFragment implements
     });
 
     populateResolutionList((ListPreference) findPreference(SettingsConstants.PREF_RESOLUTIONS));
+    populateCameraList((ListPreference) findPreference(SettingsConstants.PREF_CAMERA_ID));
     //populateObdiiDeviceList((ListPreference) findPreference(SettingsConstants.PREF_ELM327_DEVICES));
     populateWhitebalanceList();
     populateIsoList(null);
@@ -216,6 +217,62 @@ public class SettingsFragment extends PreferenceFragment implements
       } else {
         preference.setSummary(value);
       }
+    }
+  }
+
+  public void populateCameraList(ListPreference prefCameraId) {
+    if (prefCameraId == null || characteristics == null) {
+      return;
+    }
+
+    final CameraManager manager =
+            (CameraManager) getActivity().getSystemService(Context.CAMERA_SERVICE);
+
+    final List<CharSequence> cameraEntries = new ArrayList<>();
+    final List<CharSequence> cameraValues = new ArrayList<>();
+
+    try {
+      for (String cameraId : manager.getCameraIdList()) {
+        CameraCharacteristics cameraCharacteristics =
+                manager.getCameraCharacteristics(cameraId);
+
+        Integer lensFacing = cameraCharacteristics.get(CameraCharacteristics.LENS_FACING);
+
+        if (lensFacing == null || lensFacing != CameraCharacteristics.LENS_FACING_BACK) {
+          continue;
+        }
+
+        float[] focalLengths =
+                cameraCharacteristics.get(CameraCharacteristics.LENS_INFO_AVAILABLE_FOCAL_LENGTHS);
+
+        String label = "Back camera " + cameraId;
+
+        if (focalLengths != null && focalLengths.length > 0) {
+          label = label + " - focal " + focalLengths[0] + "mm";
+        }
+
+        cameraEntries.add(label);
+        cameraValues.add(cameraId);
+      }
+
+      if (cameraEntries.isEmpty()) {
+        cameraEntries.add("Back camera 0");
+        cameraValues.add("0");
+      }
+
+      prefCameraId.setEntries(cameraEntries.toArray(new CharSequence[0]));
+      prefCameraId.setEntryValues(cameraValues.toArray(new CharSequence[0]));
+      prefCameraId.setDefaultValue(cameraValues.get(0));
+
+      String currentValue = PreferenceManager
+              .getDefaultSharedPreferences(getActivity())
+              .getString(SettingsConstants.PREF_CAMERA_ID, cameraValues.get(0).toString());
+
+      prefCameraId.setValue(currentValue);
+      prefCameraId.setSummary(prefCameraId.getEntry());
+
+    } catch (CameraAccessException e) {
+      e.printStackTrace();
     }
   }
 }
