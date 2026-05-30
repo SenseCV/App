@@ -24,6 +24,7 @@ import static ru.pilotguru.recorder.SettingsConstants.PREF_VIDEO_FPS;
 
 public class CaptureSettings {
   private static final SparseIntArray ORIENTATIONS = new SparseIntArray();
+  public static final int QUALITY_SQUARE_720 = 720720;
 
   static {
     ORIENTATIONS.append(Surface.ROTATION_0, 90);
@@ -64,13 +65,26 @@ public class CaptureSettings {
   }
 
   public CamcorderProfile getSupportedQualityProfile() {
+    if (isSquare720Selected()) {
+      if (CamcorderProfile.hasProfile(CamcorderProfile.QUALITY_720P)) {
+        return CamcorderProfile.get(CamcorderProfile.QUALITY_720P);
+      }
+
+      return CamcorderProfile.get(CamcorderProfile.QUALITY_LOW);
+    }
+
     final boolean hasPreferredProfile = CamcorderProfile.hasProfile(qualityProfile);
     if (!hasPreferredProfile) {
       Log.w("SensorGrabberMain", "Preferred quality profile " + qualityProfile +
-          " not supported, falling back to low quality.");
+              " not supported, falling back to low quality.");
     }
+
     return CamcorderProfile
-        .get(hasPreferredProfile ? qualityProfile : CamcorderProfile.QUALITY_LOW);
+            .get(hasPreferredProfile ? qualityProfile : CamcorderProfile.QUALITY_LOW);
+  }
+
+  public boolean isSquare720Selected() {
+    return qualityProfile == QUALITY_SQUARE_720;
   }
 
   public CaptureRequest.Builder makeCaptureRequestBuilder(CameraDevice cameraDevice,

@@ -150,18 +150,21 @@ public class SettingsFragment extends PreferenceFragment implements
   public static void populateResolutionList(ListPreference prefResolutions) {
     // All the possible profiles that we may be interested in.
     final List<Pair<Integer, String>> possibleProfiles = Arrays
-        .asList(new Pair<>(CamcorderProfile.QUALITY_480P, "480p"),
-            new Pair<>(CamcorderProfile.QUALITY_720P, "720p"),
-            new Pair<>(CamcorderProfile.QUALITY_1080P, "1080p"),
-            new Pair<>(CamcorderProfile.QUALITY_2160P, "2160p"),
-            new Pair<>(CamcorderProfile.QUALITY_CIF, "CIF (352 x 288)"),
-            new Pair<>(CamcorderProfile.QUALITY_QVGA, "QVGA (320x240)"),
-            new Pair<>(CamcorderProfile.QUALITY_QCIF, "QCIF (176 x 144)"));
+            .asList(new Pair<>(CamcorderProfile.QUALITY_480P, "480p"),
+                    new Pair<>(CamcorderProfile.QUALITY_720P, "720p"),
+                    new Pair<>(CaptureSettings.QUALITY_SQUARE_720, "Square 480x480"),
+                    new Pair<>(CamcorderProfile.QUALITY_1080P, "1080p"),
+                    new Pair<>(CamcorderProfile.QUALITY_2160P, "2160p"),
+                    new Pair<>(CamcorderProfile.QUALITY_CIF, "CIF (352 x 288)"),
+                    new Pair<>(CamcorderProfile.QUALITY_QVGA, "QVGA (320x240)"),
+                    new Pair<>(CamcorderProfile.QUALITY_QCIF, "QCIF (176 x 144)"));
 
     final List<CharSequence> supportedProfileIds = new ArrayList<>();
     final List<CharSequence> supportedProfileLabels = new ArrayList<>();
+
     for (Pair<Integer, String> profile : possibleProfiles) {
-      if (CamcorderProfile.hasProfile(profile.first)) {
+      if (profile.first == CaptureSettings.QUALITY_SQUARE_720 ||
+              CamcorderProfile.hasProfile(profile.first)) {
         supportedProfileIds.add(Integer.toString(profile.first));
         supportedProfileLabels.add(profile.second);
       }

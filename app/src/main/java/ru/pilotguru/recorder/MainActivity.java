@@ -254,6 +254,7 @@ public class MainActivity extends Activity {
                   textViewCamera,
                   orientationHintDegrees,
                   captureSettings.getVideoFps(),
+                  captureSettings.isSquare720Selected(),
                   getCameraCharacteristics());
 
           //externalBluetoothSensorReceiver.start();

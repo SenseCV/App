@@ -26,7 +26,10 @@ public class SensorAndVideoRecorder {
   private final SensorDataSaver sensorRecorder;
   private File videoFile;
 
+  private final Activity parentActivity;
+
   public SensorAndVideoRecorder(@NonNull Activity parentActivity, @NonNull File storageDir) {
+    this.parentActivity = parentActivity;
     this.storageDir = storageDir;
     this.sensorRecorder = new SensorDataSaver(parentActivity);
   }
@@ -34,6 +37,7 @@ public class SensorAndVideoRecorder {
   public Surface start(@NonNull CamcorderProfile profile, TextView textViewFps,
                        TextView textViewCamera, int orientationHintDegrees,
                        int videoFps,
+                       boolean isSquare720,
                        CameraCharacteristics cameraCharacteristics) throws IOException {
     if (sensorRecorder.isRecording()) {
       throw new AssertionError(
@@ -55,7 +59,13 @@ public class SensorAndVideoRecorder {
     videoRecorder.setOutputFormat(profile.fileFormat);
     //videoRecorder.setVideoFrameRate(profile.videoFrameRate);
     videoRecorder.setVideoFrameRate(videoFps);
-    videoRecorder.setVideoSize(profile.videoFrameWidth, profile.videoFrameHeight);
+
+    if (isSquare720) {
+      videoRecorder.setVideoSize(720, 720);
+    } else {
+      videoRecorder.setVideoSize(profile.videoFrameWidth, profile.videoFrameHeight);
+    }
+
     videoRecorder.setVideoEncodingBitRate(profile.videoBitRate);
     videoRecorder.setVideoEncoder(profile.videoCodec);
     videoRecorder.setOutputFile(videoFile.getAbsolutePath());

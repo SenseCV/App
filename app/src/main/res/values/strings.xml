@@ -4,11 +4,13 @@
     <string-array name="settings_res_entries">
         <item>480p</item>
         <item>720p</item>
+        <item>Square 480x480</item>
     </string-array>
 
     <string-array name="settings_res_values">
         <item>4</item>
         <item>5</item>
+        <item>720720</item>
     </string-array>
 
     <string name="settings_res_default_value">4</string>
