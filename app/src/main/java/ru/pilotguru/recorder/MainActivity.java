@@ -198,12 +198,12 @@ public class MainActivity extends Activity {
 
   private void showRenameRecordingDialog() {
     final EditText input = new EditText(this);
-    input.setHint("Ex: supermercado_corredor_01");
-    input.setInputType(InputType.TYPE_CLASS_TEXT);
+    input.setHint("Ex: 01");
+    input.setInputType(InputType.TYPE_CLASS_NUMBER);
 
     new AlertDialog.Builder(this)
-            .setTitle("Nome da gravação")
-            .setMessage("Digite um nome para salvar esta gravação.")
+            .setTitle("Recording number")
+            .setMessage("Enter the recording number.")
             .setView(input)
             .setPositiveButton("Salvar", new DialogInterface.OnClickListener() {
               @Override
