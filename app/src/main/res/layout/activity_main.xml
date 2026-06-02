@@ -76,6 +76,15 @@
             android:textSize="13sp" />
 
         <TextView
+            android:id="@+id/textview_orientation_status"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Orientation: Portrait"
+            android:textColor="#00FF00"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+
+        <TextView
             android:id="@+id/textview_recording_timer"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"

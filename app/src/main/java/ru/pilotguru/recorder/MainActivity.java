@@ -81,7 +81,8 @@ public class MainActivity extends Activity {
   private TextureView videoPreviewTextureView;
 
   private TextView textViewCoords, textViewGpsStatus, textViewIMU, textViewElm327, textViewFps,
-          textViewCamera, textViewRecordingTimer, textViewEsp32Status, textViewExternalButton;
+          textViewCamera, textViewRecordingTimer, textViewEsp32Status, textViewExternalButton,
+          textViewOrientationStatus;
   private PreviewCoordinatesTextUpdater coordinatesTextUpdater;
   private GPSStatusTextUpdater gpsStatusTextUpdater;
   private PreviewImuTextUpdater imuTextUpdater;
@@ -364,6 +365,8 @@ public class MainActivity extends Activity {
 
     rotateButton.setOnClickListener(rotateButtonListener);
 
+
+
     textViewCoords = (TextView) findViewById(R.id.textview_coords);
     coordinatesTextUpdater = new PreviewCoordinatesTextUpdater(textViewCoords);
 
@@ -381,7 +384,11 @@ public class MainActivity extends Activity {
         textViewElm327);
 
     textViewFps = (TextView) findViewById(R.id.textview_fps);
+
     textViewCamera= (TextView) findViewById(R.id.textview_camera);
+
+    textViewOrientationStatus = (TextView) findViewById(R.id.textview_orientation_status);
+    updateOrientationStatusText();
 
     textViewRecordingTimer = (TextView) findViewById(R.id.textview_recording_timer);
 
@@ -863,6 +870,8 @@ public class MainActivity extends Activity {
         setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE);
         isLandscapeMode = true;
       }
+
+      updateOrientationStatusText();
     }
   };
 
@@ -884,4 +893,16 @@ public class MainActivity extends Activity {
       recordingTimerHandler.postDelayed(this, 1000);
     }
   };
+
+  private void updateOrientationStatusText() {
+    if (textViewOrientationStatus == null) {
+      return;
+    }
+
+    if (isLandscapeMode) {
+      textViewOrientationStatus.setText("Orientation: Landscape");
+    } else {
+      textViewOrientationStatus.setText("Orientation: Portrait");
+    }
+  }
 }
