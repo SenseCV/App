@@ -190,7 +190,7 @@ The collected data may support the development of models that analyze visual and
 ## Current Version
 
 ```text
-v0.3.1
+v0.2.4
 ```
 
 ## Notes
