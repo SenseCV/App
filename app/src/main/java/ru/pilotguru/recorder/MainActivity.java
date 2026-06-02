@@ -261,6 +261,35 @@ public class MainActivity extends Activity {
           final String phoneOrientation =
                   isLandscapeMode ? "landscape" : "portrait";
 
+          final boolean autofocusEnabled =
+                  prefs.getBoolean(SettingsConstants.PREF_AUTOFOCUS, false);
+
+          final boolean digitalStabilizationEnabled =
+                  prefs.getBoolean(SettingsConstants.PREF_EIS, false);
+
+          final boolean opticalStabilizationEnabled =
+                  prefs.getBoolean(SettingsConstants.PREF_OIS, false);
+
+          final boolean fixedIsoEnabled =
+                  prefs.getBoolean(SettingsConstants.PREF_FIX_ISO, false);
+
+          final int whiteBalanceMode =
+                  Integer.parseInt(prefs.getString(
+                          SettingsConstants.PREF_WHITE_BALANCE,
+                          "-1"
+                  ));
+
+          final int isoValue =
+                  Integer.parseInt(prefs.getString(
+                          SettingsConstants.PREF_ISO,
+                          "-1"
+                  ));
+
+          final String esp32StatusAtStart =
+                  externalBluetoothSensorReceiver != null && externalBluetoothSensorReceiver.isConnected()
+                          ? "connected"
+                          : "disconnected";
+
           final Surface videoRecorderSurface = recorder.start(effectiveCamcorderProfile(),
                   textViewFps,
                   textViewCamera,
@@ -270,6 +299,13 @@ public class MainActivity extends Activity {
                   selectedCameraId,
                   selectedCameraLabel,
                   phoneOrientation,
+                  autofocusEnabled,
+                  digitalStabilizationEnabled,
+                  opticalStabilizationEnabled,
+                  fixedIsoEnabled,
+                  whiteBalanceMode,
+                  isoValue,
+                  esp32StatusAtStart,
                   getCameraCharacteristics());
 
           //externalBluetoothSensorReceiver.start();

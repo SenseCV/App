@@ -45,6 +45,15 @@ public class SensorAndVideoRecorder {
   private long recordingStartElapsedMillis;
   private double lastDurationSeconds;
 
+  private boolean lastAutofocusEnabled;
+  private boolean lastDigitalStabilizationEnabled;
+  private boolean lastOpticalStabilizationEnabled;
+  private boolean lastFixedIsoEnabled;
+  private int lastWhiteBalanceMode;
+  private int lastIsoValue;
+
+  private String lastEsp32StatusAtStart;
+
 
   public SensorAndVideoRecorder(@NonNull Activity parentActivity, @NonNull File storageDir) {
     this.parentActivity = parentActivity;
@@ -59,7 +68,15 @@ public class SensorAndVideoRecorder {
                        @NonNull String cameraId,
                        @NonNull String cameraLabel,
                        @NonNull String phoneOrientation,
+                       boolean autofocusEnabled,
+                       boolean digitalStabilizationEnabled,
+                       boolean opticalStabilizationEnabled,
+                       boolean fixedIsoEnabled,
+                       int whiteBalanceMode,
+                       int isoValue,
+                       @NonNull String esp32StatusAtStart,
                        CameraCharacteristics cameraCharacteristics) throws IOException {
+
     if (sensorRecorder.isRecording()) {
       throw new AssertionError(
           "Attempted to start recording, but recording is already in progress");
@@ -83,6 +100,13 @@ public class SensorAndVideoRecorder {
     lastCameraLabel = cameraLabel;
     lastPhoneOrientation = phoneOrientation;
     lastOrientationHintDegrees = orientationHintDegrees;
+    lastAutofocusEnabled = autofocusEnabled;
+    lastDigitalStabilizationEnabled = digitalStabilizationEnabled;
+    lastOpticalStabilizationEnabled = opticalStabilizationEnabled;
+    lastFixedIsoEnabled = fixedIsoEnabled;
+    lastWhiteBalanceMode = whiteBalanceMode;
+    lastIsoValue = isoValue;
+    lastEsp32StatusAtStart = esp32StatusAtStart;
 
     writeMetadata(
             recordingDir,
@@ -96,7 +120,14 @@ public class SensorAndVideoRecorder {
             "",
             0,
             0.0,
-            0.0
+            0.0,
+            autofocusEnabled,
+            digitalStabilizationEnabled,
+            opticalStabilizationEnabled,
+            fixedIsoEnabled,
+            whiteBalanceMode,
+            isoValue,
+            esp32StatusAtStart
     );
 
     videoFile = new File(recordingDir, "video.mp4");
@@ -211,7 +242,14 @@ public class SensorAndVideoRecorder {
             recordingName,
             videoSizeBytes,
             videoSizeMb,
-            lastDurationSeconds
+            lastDurationSeconds,
+            lastAutofocusEnabled,
+            lastDigitalStabilizationEnabled,
+            lastOpticalStabilizationEnabled,
+            lastFixedIsoEnabled,
+            lastWhiteBalanceMode,
+            lastIsoValue,
+            lastEsp32StatusAtStart
     );
   }
 
@@ -227,7 +265,14 @@ public class SensorAndVideoRecorder {
           @NonNull String recordingName,
           long videoSizeBytes,
           double videoSizeMb,
-          double durationSeconds) {
+          double durationSeconds,
+          boolean autofocusEnabled,
+          boolean digitalStabilizationEnabled,
+          boolean opticalStabilizationEnabled,
+          boolean fixedIsoEnabled,
+          int whiteBalanceMode,
+          int isoValue,
+          @NonNull String esp32StatusAtStart) {
 
     File metadataFile = new File(recordingDir, "metadata.json");
 
@@ -274,7 +319,14 @@ public class SensorAndVideoRecorder {
       writer.name("phone_orientation").value(phoneOrientation);
       writer.name("orientation_hint_degrees").value(orientationHintDegrees);
 
-      writer.name("esp32_button_enabled").value(true);
+      writer.name("autofocus_enabled").value(autofocusEnabled);
+      writer.name("digital_stabilization_enabled").value(digitalStabilizationEnabled);
+      writer.name("optical_stabilization_enabled").value(opticalStabilizationEnabled);
+      writer.name("fixed_iso_enabled").value(fixedIsoEnabled);
+      writer.name("whitebalance_mode").value(whiteBalanceMode);
+      writer.name("iso_value").value(isoValue);
+
+      writer.name("esp32_status_at_start").value(esp32StatusAtStart);
 
       writer.endObject();
       writer.close();

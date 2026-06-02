@@ -31,6 +31,7 @@ public class ExternalBluetoothSensorReceiver {
     private BluetoothSocket socket;
     private Thread receiverThread;
     private boolean isRunning = false;
+    private boolean isConnected = false;
 
     public ExternalBluetoothSensorReceiver(
             @NonNull Activity activity,
@@ -51,6 +52,7 @@ public class ExternalBluetoothSensorReceiver {
 
         isRunning = true;
         setEsp32Status(false);
+
 
         receiverThread = new Thread(new Runnable() {
             @Override
@@ -128,6 +130,8 @@ public class ExternalBluetoothSensorReceiver {
     }
 
     private void setEsp32Status(final boolean connected) {
+        isConnected = connected;
+
         activity.runOnUiThread(new Runnable() {
             @Override
             public void run() {
@@ -164,5 +168,9 @@ public class ExternalBluetoothSensorReceiver {
         }
 
         return null;
+    }
+
+    public boolean isConnected() {
+        return isConnected;
     }
 }
