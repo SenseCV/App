@@ -8,15 +8,22 @@ import android.media.CamcorderProfile;
 import android.media.MediaRecorder;
 import android.media.MediaScannerConnection;
 import android.support.annotation.NonNull;
+import android.util.JsonWriter;
 import android.view.Surface;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import java.io.BufferedWriter;
 import java.io.File;
+import java.io.FileWriter;
 import java.io.IOException;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.util.Date;
+import java.util.Locale;
+
+import android.os.Build;
+import android.os.SystemClock;
 
 
 
@@ -28,6 +35,17 @@ public class SensorAndVideoRecorder {
 
   private final Activity parentActivity;
 
+  private CamcorderProfile lastProfile;
+  private int lastVideoFps;
+  private boolean lastIsSquareMode;
+  private String lastCameraId;
+  private String lastCameraLabel;
+  private String lastPhoneOrientation;
+  private int lastOrientationHintDegrees;
+  private long recordingStartElapsedMillis;
+  private double lastDurationSeconds;
+
+
   public SensorAndVideoRecorder(@NonNull Activity parentActivity, @NonNull File storageDir) {
     this.parentActivity = parentActivity;
     this.storageDir = storageDir;
@@ -38,6 +56,9 @@ public class SensorAndVideoRecorder {
                        TextView textViewCamera, int orientationHintDegrees,
                        int videoFps,
                        boolean isSquare720,
+                       @NonNull String cameraId,
+                       @NonNull String cameraLabel,
+                       @NonNull String phoneOrientation,
                        CameraCharacteristics cameraCharacteristics) throws IOException {
     if (sensorRecorder.isRecording()) {
       throw new AssertionError(
@@ -45,6 +66,8 @@ public class SensorAndVideoRecorder {
     }
 
     final long sequenceStartMillis = System.currentTimeMillis();
+    recordingStartElapsedMillis = SystemClock.elapsedRealtime();
+    lastDurationSeconds = 0.0;
     @SuppressLint("SimpleDateFormat") final DateFormat dateFormat = new SimpleDateFormat("yyyy_MM_dd-HH_mm_ss");
     /*final File recordingDir =
         new File(storageDir, dateFormat.format(new Date(sequenceStartMillis)));
@@ -52,6 +75,29 @@ public class SensorAndVideoRecorder {
     recordingDir = new File(storageDir, dateFormat.format(new Date(sequenceStartMillis)));
     recordingDir.mkdirs();
     sensorRecorder.start(recordingDir, textViewFps, textViewCamera, cameraCharacteristics);
+
+    lastProfile = profile;
+    lastVideoFps = videoFps;
+    lastIsSquareMode = isSquare720;
+    lastCameraId = cameraId;
+    lastCameraLabel = cameraLabel;
+    lastPhoneOrientation = phoneOrientation;
+    lastOrientationHintDegrees = orientationHintDegrees;
+
+    writeMetadata(
+            recordingDir,
+            profile,
+            videoFps,
+            isSquare720,
+            cameraId,
+            cameraLabel,
+            phoneOrientation,
+            orientationHintDegrees,
+            "",
+            0,
+            0.0,
+            0.0
+    );
 
     videoFile = new File(recordingDir, "video.mp4");
     videoRecorder.reset();
@@ -91,6 +137,8 @@ public class SensorAndVideoRecorder {
           Toast.LENGTH_LONG).show();
     }
     videoRecorder.reset();
+    long recordingEndElapsedMillis = SystemClock.elapsedRealtime();
+    lastDurationSeconds = (recordingEndElapsedMillis - recordingStartElapsedMillis) / 1000.0;
     MediaScannerConnection.scanFile(context, new String[]{videoFile.toString()}, null, null);
   }
 
@@ -128,9 +176,116 @@ public class SensorAndVideoRecorder {
 
     if (renamed) {
       recordingDir = newDir;
+      videoFile = new File(recordingDir, "video.mp4");
+      updateMetadataAfterRename(safeName);
     }
 
     return renamed;
+
+  }
+
+  private void updateMetadataAfterRename(@NonNull String recordingName) {
+    if (recordingDir == null || lastProfile == null || videoFile == null) {
+      return;
+    }
+
+    File currentVideoFile = new File(recordingDir, "video.mp4");
+
+    long videoSizeBytes = 0;
+
+    if (currentVideoFile.exists()) {
+      videoSizeBytes = currentVideoFile.length();
+    }
+
+    double videoSizeMb = videoSizeBytes / (1024.0 * 1024.0);
+
+    writeMetadata(
+            recordingDir,
+            lastProfile,
+            lastVideoFps,
+            lastIsSquareMode,
+            lastCameraId,
+            lastCameraLabel,
+            lastPhoneOrientation,
+            lastOrientationHintDegrees,
+            recordingName,
+            videoSizeBytes,
+            videoSizeMb,
+            lastDurationSeconds
+    );
+  }
+
+  private void writeMetadata(
+          @NonNull File recordingDir,
+          @NonNull CamcorderProfile profile,
+          int videoFps,
+          boolean isSquareMode,
+          @NonNull String cameraId,
+          @NonNull String cameraLabel,
+          @NonNull String phoneOrientation,
+          int orientationHintDegrees,
+          @NonNull String recordingName,
+          long videoSizeBytes,
+          double videoSizeMb,
+          double durationSeconds) {
+
+    File metadataFile = new File(recordingDir, "metadata.json");
+
+    try {
+      JsonWriter writer = new JsonWriter(
+              new BufferedWriter(new FileWriter(metadataFile))
+      );
+
+      int requestedWidth = isSquareMode ? 480 : profile.videoFrameWidth;
+      int requestedHeight = isSquareMode ? 480 : profile.videoFrameHeight;
+
+      writer.setIndent("  ");
+      writer.beginObject();
+
+      writer.name("app_version").value(BuildConfig.VERSION_NAME);
+      writer.name("created_at").value(
+              new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(new Date())
+      );
+
+      writer.name("video_file").value("video.mp4");
+
+      writer.name("recording_name").value(recordingName);
+      writer.name("video_file_size_bytes").value(videoSizeBytes);
+      writer.name("video_file_size_mb").value(videoSizeMb);
+      writer.name("duration_seconds").value(durationSeconds);
+
+      writer.name("device_manufacturer").value(Build.MANUFACTURER);
+      writer.name("device_model").value(Build.MODEL);
+      writer.name("device_name").value(Build.DEVICE);
+      writer.name("android_sdk").value(Build.VERSION.SDK_INT);
+
+      writer.name("fps_selected").value(videoFps);
+
+      writer.name("resolution_selected").value(
+              isSquareMode ? "Square 480x480" : profile.videoFrameWidth + "x" + profile.videoFrameHeight
+      );
+
+      writer.name("video_width_requested").value(requestedWidth);
+      writer.name("video_height_requested").value(requestedHeight);
+
+      writer.name("camera_id").value(cameraId);
+      writer.name("camera_label").value(cameraLabel);
+
+      writer.name("phone_orientation").value(phoneOrientation);
+      writer.name("orientation_hint_degrees").value(orientationHintDegrees);
+
+      writer.name("esp32_button_enabled").value(true);
+
+      writer.endObject();
+      writer.close();
+
+    } catch (IOException e) {
+      Toast.makeText(
+              parentActivity,
+              "Error writing metadata.json",
+              Toast.LENGTH_LONG
+      ).show();
+    }
   }
 }
 

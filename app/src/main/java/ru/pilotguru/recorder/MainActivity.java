@@ -249,12 +249,27 @@ public class MainActivity extends Activity {
           final CaptureSettings captureSettings =
                   new CaptureSettings(PreferenceManager.getDefaultSharedPreferences(MainActivity.this));
 
+          final SharedPreferences prefs =
+                  PreferenceManager.getDefaultSharedPreferences(MainActivity.this);
+
+          final String selectedCameraId =
+                  prefs.getString(SettingsConstants.PREF_CAMERA_ID, "0");
+
+          final String selectedCameraLabel =
+                  getSelectedCameraLabel(selectedCameraId);
+
+          final String phoneOrientation =
+                  isLandscapeMode ? "landscape" : "portrait";
+
           final Surface videoRecorderSurface = recorder.start(effectiveCamcorderProfile(),
                   textViewFps,
                   textViewCamera,
                   orientationHintDegrees,
                   captureSettings.getVideoFps(),
                   captureSettings.isSquare720Selected(),
+                  selectedCameraId,
+                  selectedCameraLabel,
+                  phoneOrientation,
                   getCameraCharacteristics());
 
           //externalBluetoothSensorReceiver.start();
@@ -576,6 +591,45 @@ public class MainActivity extends Activity {
       isCameraOpened = true;
     } catch (CameraAccessException e) {
       Errors.dieOnException(this, e, "Camera access error occured, exiting.");
+    }
+  }
+
+  private String getSelectedCameraLabel(String selectedCameraId) {
+    try {
+      final CameraManager cameraManager =
+              (CameraManager) getSystemService(Context.CAMERA_SERVICE);
+
+      CameraCharacteristics characteristics =
+              cameraManager.getCameraCharacteristics(selectedCameraId);
+
+      Integer lensFacing =
+              characteristics.get(CameraCharacteristics.LENS_FACING);
+
+      float[] focalLengths =
+              characteristics.get(CameraCharacteristics.LENS_INFO_AVAILABLE_FOCAL_LENGTHS);
+
+      String facingText = "Camera";
+
+      if (lensFacing != null) {
+        if (lensFacing == CameraCharacteristics.LENS_FACING_BACK) {
+          facingText = "Back camera";
+        } else if (lensFacing == CameraCharacteristics.LENS_FACING_FRONT) {
+          facingText = "Front camera";
+        } else if (lensFacing == CameraCharacteristics.LENS_FACING_EXTERNAL) {
+          facingText = "External camera";
+        }
+      }
+
+      String label = facingText + " " + selectedCameraId;
+
+      if (focalLengths != null && focalLengths.length > 0) {
+        label = label + " - focal " + focalLengths[0] + "mm";
+      }
+
+      return label;
+
+    } catch (CameraAccessException e) {
+      return "Camera " + selectedCameraId;
     }
   }
 
