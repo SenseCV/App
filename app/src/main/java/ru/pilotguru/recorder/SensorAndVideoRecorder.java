@@ -44,7 +44,7 @@ public class SensorAndVideoRecorder {
   private int lastOrientationHintDegrees;
   private long recordingStartElapsedMillis;
   private double lastDurationSeconds;
-
+  private String lastRecorderName;
   private boolean lastAutofocusEnabled;
   private boolean lastDigitalStabilizationEnabled;
   private boolean lastOpticalStabilizationEnabled;
@@ -68,6 +68,7 @@ public class SensorAndVideoRecorder {
                        @NonNull String cameraId,
                        @NonNull String cameraLabel,
                        @NonNull String phoneOrientation,
+                       @NonNull String recorderName,
                        boolean autofocusEnabled,
                        boolean digitalStabilizationEnabled,
                        boolean opticalStabilizationEnabled,
@@ -100,6 +101,7 @@ public class SensorAndVideoRecorder {
     lastCameraLabel = cameraLabel;
     lastPhoneOrientation = phoneOrientation;
     lastOrientationHintDegrees = orientationHintDegrees;
+    lastRecorderName = recorderName;
     lastAutofocusEnabled = autofocusEnabled;
     lastDigitalStabilizationEnabled = digitalStabilizationEnabled;
     lastOpticalStabilizationEnabled = opticalStabilizationEnabled;
@@ -116,6 +118,7 @@ public class SensorAndVideoRecorder {
             cameraId,
             cameraLabel,
             phoneOrientation,
+            recorderName,
             orientationHintDegrees,
             "",
             0,
@@ -238,6 +241,7 @@ public class SensorAndVideoRecorder {
             lastCameraId,
             lastCameraLabel,
             lastPhoneOrientation,
+            lastRecorderName,
             lastOrientationHintDegrees,
             recordingName,
             videoSizeBytes,
@@ -261,6 +265,7 @@ public class SensorAndVideoRecorder {
           @NonNull String cameraId,
           @NonNull String cameraLabel,
           @NonNull String phoneOrientation,
+          @NonNull String recorderName,
           int orientationHintDegrees,
           @NonNull String recordingName,
           long videoSizeBytes,
@@ -296,6 +301,7 @@ public class SensorAndVideoRecorder {
       writer.name("video_file").value("video.mp4");
 
       writer.name("recording_name").value(recordingName);
+      writer.name("recorder_name").value(recorderName);
       writer.name("video_file_size_bytes").value(videoSizeBytes);
       writer.name("video_file_size_mb").value(videoSizeMb);
       writer.name("duration_seconds").value(durationSeconds);

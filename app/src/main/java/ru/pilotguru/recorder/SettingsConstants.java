@@ -13,8 +13,8 @@ public class SettingsConstants {
   public static final String PREF_ELM327_DEVICES = "pref_elm327_devices";
   public static final String PREF_CAN_ID_FILTER = "pref_can_id_filter";
   public static final String PREF_CAN_ID_MASK = "pref_can_id_mask";
-
   public static final String PREF_LOG_PRESSURES = "pref_log_pressures";
+  public static final String PREF_RECORDER_NAME = "pref_recorder_name";
 
   public static final String PREF_FRONT_OBSTACLE_THRESHOLD_CM = "pref_front_obstacle_threshold_cm";
 }

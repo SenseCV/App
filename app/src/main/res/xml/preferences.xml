@@ -7,6 +7,14 @@
         <intent android:action="AboutView"/>
     </Preference>
 
+    <EditTextPreference
+        android:key="pref_recorder_name"
+        android:title="Recorder name"
+        android:dialogTitle="Recorder name"
+        android:summary="Name of the person recording"
+        android:defaultValue=""
+        android:singleLine="true" />
+
     <ListPreference
         android:key="pref_resolutions"
         android:title="Resolution"

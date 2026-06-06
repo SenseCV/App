@@ -306,6 +306,9 @@ public class MainActivity extends Activity {
           final String phoneOrientation =
                   isLandscapeMode ? "landscape" : "portrait";
 
+          final String recorderName =
+                  prefs.getString(SettingsConstants.PREF_RECORDER_NAME, "").trim();
+
           final boolean autofocusEnabled =
                   prefs.getBoolean(SettingsConstants.PREF_AUTOFOCUS, false);
 
@@ -345,6 +348,7 @@ public class MainActivity extends Activity {
                   selectedCameraId,
                   selectedCameraLabel,
                   phoneOrientation,
+                  recorderName,
                   autofocusEnabled,
                   digitalStabilizationEnabled,
                   opticalStabilizationEnabled,
