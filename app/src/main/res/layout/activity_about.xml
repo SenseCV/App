@@ -1,13 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:orientation="vertical" android:layout_width="match_parent"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:weightSum="1">
+    android:background="#101010"
+    android:fillViewport="true">
 
     <TextView
-        android:text="Multisensorgrabber"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
         android:id="@+id/textView_about"
-        android:layout_weight="0.95" />
-</LinearLayout>
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingStart="20dp"
+        android:paddingEnd="20dp"
+        android:paddingTop="24dp"
+        android:paddingBottom="24dp"
+        android:textColor="#F2F2F2"
+        android:textColorLink="#4DA3FF"
+        android:textSize="15sp"
+        android:lineSpacingExtra="4dp" />
+
+</ScrollView>
