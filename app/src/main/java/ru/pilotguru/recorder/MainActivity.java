@@ -197,16 +197,60 @@ public class MainActivity extends Activity {
     }
   }
 
+  private String getNextRecordingNumber() {
+    File storageDir = new File(Environment.getExternalStorageDirectory(), "SenseCV");
+
+    if (!storageDir.exists()) {
+      return "01";
+    }
+
+    File[] files = storageDir.listFiles();
+
+    if (files == null || files.length == 0) {
+      return "01";
+    }
+
+    int maxNumber = 0;
+
+    for (File file : files) {
+      if (!file.isDirectory()) {
+        continue;
+      }
+
+      String name = file.getName();
+
+      try {
+        int number = Integer.parseInt(name);
+
+        if (number > maxNumber) {
+          maxNumber = number;
+        }
+      } catch (NumberFormatException e) {
+        // Ignore folders that are not numeric.
+      }
+    }
+
+    int nextNumber = maxNumber + 1;
+
+    if (nextNumber < 10) {
+      return "0" + nextNumber;
+    }
+
+    return String.valueOf(nextNumber);
+  }
+
   private void showRenameRecordingDialog() {
     final EditText input = new EditText(this);
     input.setHint("Ex: 01");
     input.setInputType(InputType.TYPE_CLASS_NUMBER);
+    input.setText(getNextRecordingNumber());
+    input.setSelectAllOnFocus(true);
 
     new AlertDialog.Builder(this)
             .setTitle("Recording number")
             .setMessage("Enter the recording number.")
             .setView(input)
-            .setPositiveButton("Salvar", new DialogInterface.OnClickListener() {
+            .setPositiveButton("Save", new DialogInterface.OnClickListener() {
               @Override
               public void onClick(DialogInterface dialog, int which) {
                 String name = input.getText().toString();
@@ -214,13 +258,13 @@ public class MainActivity extends Activity {
                 boolean renamed = recorder.renameLastRecording(MainActivity.this, name);
 
                 if (renamed) {
-                  Toast.makeText(MainActivity.this, "Gravação salva com sucesso.", Toast.LENGTH_LONG).show();
+                  Toast.makeText(MainActivity.this, "Recording saved successfully.", Toast.LENGTH_LONG).show();
                 } else {
                   Toast.makeText(MainActivity.this, "Não foi possível renomear a gravação.", Toast.LENGTH_LONG).show();
                 }
               }
             })
-            .setNegativeButton("Cancelar", null)
+            .setNegativeButton("Cancel", null)
             .show();
   }
 
