@@ -2,7 +2,7 @@
 
 SenseCV is an Android application designed to support the collection of synchronized video and sensor data for research in indoor human navigation, obstacle avoidance, and assistive mobility scenarios.
 
-The app records video from the smartphone camera together with internal sensor data and optional external button data from an ESP32 device. Each recording is saved in an organized folder structure and includes a `metadata.json` file describing the capture configuration.
+The app records video from the smartphone camera together with internal sensor data. Each recording is saved in an organized folder structure and includes a `metadata.json` file describing the capture configuration.
 
 ## Purpose
 
@@ -12,31 +12,44 @@ The application focuses on collecting data that can later be used for machine le
 
 * Visual perception from video frames
 * Human movement analysis
-* Obstacle avoidance labeling
+* Obstacle avoidance research
 * Sensor-assisted dataset annotation
 * Sequence-based models such as CNNs and LSTMs
 
 ## Main Features
 
 * Video recording from the smartphone camera
+
 * Support for selectable back camera lens when available
+
 * Support for ultra-wide camera when exposed by the Android Camera2 API
+
 * Configurable recording FPS: 15, 30, or 60 FPS
+
 * Square video recording option
+
 * Internal sensor recording:
 
   * Accelerometer
   * Gyroscope
   * Magnetometer
   * GPS/location data
-* Optional ESP32 Bluetooth button integration
-* ESP32 status display on the recording screen
+
 * Recording orientation indicator:
 
   * Portrait
   * Landscape
+
+* Bluetooth remote button support for start/stop recording
+
+* Recorder name field saved in metadata
+
+* Automatic next recording number suggestion
+
 * Numeric recording naming for dataset organization
+
 * Clean overlay panel with recording information
+
 * Automatic `metadata.json` generation for each recording
 
 ## Recording Output
@@ -54,7 +67,7 @@ SenseCV/
 │   ├── rotations.json
 │   ├── magnetometer.json
 │   ├── locations.json
-│   ├── external_sensors.json
+│   ├── gps_status.json
 │   └── metadata.json
 ├── 02/
 │   └── ...
@@ -68,6 +81,15 @@ The folder name is defined by the user after each recording. The recommended nam
 01, 02, 03, 04...
 ```
 
+When a recording stops, SenseCV suggests the next available recording number automatically. The user can still edit the number before saving.
+
+Example:
+
+```text
+Existing folders: 01, 02, 03
+Suggested next recording name: 04
+```
+
 ## Metadata
 
 Each recording includes a `metadata.json` file with information about the recording configuration.
@@ -76,20 +98,21 @@ Example:
 
 ```json
 {
-  "app_version": "0.3.1",
-  "created_at": "2026-06-02 00:35:08",
+  "app_version": "0.2.5",
+  "created_at": "2026-06-06 00:08:53",
   "video_file": "video.mp4",
-  "recording_name": "105",
-  "video_file_size_bytes": 2160312,
-  "video_file_size_mb": 2.0602340698242188,
-  "duration_seconds": 13.752,
+  "recording_name": "206",
+  "recorder_name": "Andre",
+  "video_file_size_bytes": 1464962,
+  "video_file_size_mb": 1.3970966339111328,
+  "duration_seconds": 6.28,
   "device_manufacturer": "Xiaomi",
   "device_model": "M2102J20SG",
   "device_name": "vayu",
   "android_sdk": 31,
   "fps_selected": 30,
-  "resolution_selected": "720x480",
-  "video_width_requested": 720,
+  "resolution_selected": "Square 480x480",
+  "video_width_requested": 480,
   "video_height_requested": 480,
   "camera_id": "0",
   "camera_label": "Back camera 0 - focal 4.71mm",
@@ -100,34 +123,39 @@ Example:
   "optical_stabilization_enabled": false,
   "fixed_iso_enabled": false,
   "whitebalance_mode": -1,
-  "iso_value": -1,
-  "esp32_status_at_start": "connected"
+  "iso_value": -1
 }
 ```
 
-## ESP32 External Button
+## Recorder Name
 
-SenseCV can connect to an ESP32 device via Bluetooth.
+SenseCV includes a `Recorder name` field in the app settings.
 
-The ESP32 is used to send button values during the recording. These values can later be used as labels or event markers during dataset processing.
-
-The app records whether the ESP32 was connected when the recording started:
+This value identifies the person responsible for the recording and is saved in the metadata:
 
 ```json
-"esp32_status_at_start": "connected"
+"recorder_name": "Andre"
 ```
 
-or:
+The recorder name is stored in the app preferences. After being configured once, it is automatically used in future recordings unless the app data is cleared or the value is changed.
 
-```json
-"esp32_status_at_start": "disconnected"
-```
+## Bluetooth Remote Control
 
-External button values are saved in:
+SenseCV supports Bluetooth remote buttons, such as selfie stick buttons, to start and stop recordings.
+
+This makes the data collection process easier because the user can control the recording without touching the phone screen.
+
+Supported key events may include:
 
 ```text
-external_sensors.json
+Camera button
+Volume up
+Volume down
+Media play/pause
+Headset hook
 ```
+
+The exact behavior may depend on the Bluetooth remote device and the Android system.
 
 ## Camera Selection
 
@@ -172,14 +200,16 @@ or:
 
 Before starting a recording session:
 
-1. Select the desired FPS.
-2. Select the desired camera lens.
-3. Select the desired resolution.
-4. Confirm the orientation shown on screen.
-5. Check whether the ESP32 status is correct.
-6. Start recording.
-7. Stop recording.
-8. Enter the recording number, such as `01`, `02`, or `03`.
+1. Open the app settings.
+2. Enter the recorder name.
+3. Select the desired FPS.
+4. Select the desired camera lens.
+5. Select the desired resolution.
+6. Confirm the orientation shown on screen.
+7. Start recording using the screen button or Bluetooth remote button.
+8. Stop recording.
+9. Confirm or edit the suggested recording number.
+10. Save the recording.
 
 ## Research Context
 
@@ -190,7 +220,7 @@ The collected data may support the development of models that analyze visual and
 ## Current Version
 
 ```text
-v0.2.4
+v0.2.5
 ```
 
 ## Notes
@@ -198,7 +228,22 @@ v0.2.4
 * Ultra-wide camera support depends on the device.
 * Some devices may not expose all physical cameras to third-party apps.
 * Square recording may be limited by the resolutions supported by the device.
+* Bluetooth remote button behavior may vary depending on the device.
 * Metadata should always be checked after test recordings before starting a full dataset collection session.
+
+## Credits
+
+SenseCV is based on the original PilotGuru Recorder project:
+
+```text
+https://github.com/waiwnf/pilotguru
+```
+
+SenseCV repository:
+
+```text
+https://github.com/AndreAlbu/SenseCV
+```
 
 ## License
 
