@@ -63,7 +63,7 @@ import android.content.DialogInterface;
 
 import android.os.Handler;
 import android.os.SystemClock;
-
+import android.view.KeyEvent;
 import java.util.List;
 
 
@@ -376,6 +376,30 @@ public class MainActivity extends Activity {
       startActivity(intent);
     }
   };
+
+  @Override
+  public boolean dispatchKeyEvent(KeyEvent event) {
+    if (event.getAction() != KeyEvent.ACTION_DOWN) {
+      return super.dispatchKeyEvent(event);
+    }
+
+    int keyCode = event.getKeyCode();
+
+    if (keyCode == KeyEvent.KEYCODE_CAMERA ||
+            keyCode == KeyEvent.KEYCODE_VOLUME_UP ||
+            keyCode == KeyEvent.KEYCODE_VOLUME_DOWN ||
+            keyCode == KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE ||
+            keyCode == KeyEvent.KEYCODE_HEADSETHOOK) {
+
+      if (takePictureButton != null && takePictureButton.isEnabled()) {
+        takePictureButton.performClick();
+      }
+
+      return true;
+    }
+
+    return super.dispatchKeyEvent(event);
+  }
 
   @Override
   protected void onCreate(Bundle savedInstanceState) {
