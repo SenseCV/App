@@ -52,7 +52,7 @@ public class SensorAndVideoRecorder {
   private int lastWhiteBalanceMode;
   private int lastIsoValue;
 
-  private String lastEsp32StatusAtStart;
+  //private String lastEsp32StatusAtStart;
 
 
   public SensorAndVideoRecorder(@NonNull Activity parentActivity, @NonNull File storageDir) {
@@ -74,7 +74,7 @@ public class SensorAndVideoRecorder {
                        boolean fixedIsoEnabled,
                        int whiteBalanceMode,
                        int isoValue,
-                       @NonNull String esp32StatusAtStart,
+                       //@NonNull String esp32StatusAtStart,
                        CameraCharacteristics cameraCharacteristics) throws IOException {
 
     if (sensorRecorder.isRecording()) {
@@ -106,7 +106,7 @@ public class SensorAndVideoRecorder {
     lastFixedIsoEnabled = fixedIsoEnabled;
     lastWhiteBalanceMode = whiteBalanceMode;
     lastIsoValue = isoValue;
-    lastEsp32StatusAtStart = esp32StatusAtStart;
+    //lastEsp32StatusAtStart = esp32StatusAtStart;
 
     writeMetadata(
             recordingDir,
@@ -126,8 +126,8 @@ public class SensorAndVideoRecorder {
             opticalStabilizationEnabled,
             fixedIsoEnabled,
             whiteBalanceMode,
-            isoValue,
-            esp32StatusAtStart
+            isoValue
+            //esp32StatusAtStart
     );
 
     videoFile = new File(recordingDir, "video.mp4");
@@ -248,8 +248,8 @@ public class SensorAndVideoRecorder {
             lastOpticalStabilizationEnabled,
             lastFixedIsoEnabled,
             lastWhiteBalanceMode,
-            lastIsoValue,
-            lastEsp32StatusAtStart
+            lastIsoValue
+            //lastEsp32StatusAtStart
     );
   }
 
@@ -271,8 +271,9 @@ public class SensorAndVideoRecorder {
           boolean opticalStabilizationEnabled,
           boolean fixedIsoEnabled,
           int whiteBalanceMode,
-          int isoValue,
-          @NonNull String esp32StatusAtStart) {
+          int isoValue
+          //@NonNull String esp32StatusAtStart
+          ) {
 
     File metadataFile = new File(recordingDir, "metadata.json");
 
@@ -326,7 +327,7 @@ public class SensorAndVideoRecorder {
       writer.name("whitebalance_mode").value(whiteBalanceMode);
       writer.name("iso_value").value(isoValue);
 
-      writer.name("esp32_status_at_start").value(esp32StatusAtStart);
+      //writer.name("esp32_status_at_start").value(esp32StatusAtStart);
 
       writer.endObject();
       writer.close();

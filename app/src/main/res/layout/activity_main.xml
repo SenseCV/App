@@ -101,7 +101,8 @@
             android:text="ESP32: OFF"
             android:textColor="#FF0000"
             android:textSize="13sp"
-            android:textStyle="bold" />
+            android:textStyle="bold"
+            android:visibility="gone"/>
 
         <TextView
             android:id="@+id/textview_external_button"

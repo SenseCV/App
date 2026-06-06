@@ -286,11 +286,12 @@ public class MainActivity extends Activity {
                           "-1"
                   ));
 
+          /*
           final String esp32StatusAtStart =
                   externalBluetoothSensorReceiver != null && externalBluetoothSensorReceiver.isConnected()
                           ? "connected"
                           : "disconnected";
-
+           */
           final Surface videoRecorderSurface = recorder.start(effectiveCamcorderProfile(),
                   textViewFps,
                   textViewCamera,
@@ -306,7 +307,7 @@ public class MainActivity extends Activity {
                   fixedIsoEnabled,
                   whiteBalanceMode,
                   isoValue,
-                  esp32StatusAtStart,
+                  //esp32StatusAtStart,
                   getCameraCharacteristics());
 
           //externalBluetoothSensorReceiver.start();
@@ -435,9 +436,12 @@ public class MainActivity extends Activity {
       // All permissions have been granted already.
       maybeConnectAllSensors();
 
+      /*
       if (externalBluetoothSensorReceiver != null) {
         externalBluetoothSensorReceiver.start();
       }
+
+       */
     }
 
   }
@@ -459,10 +463,12 @@ public class MainActivity extends Activity {
       elm327Receiver.stopMonitoring();
     }
 
+    /*
     if (externalBluetoothSensorReceiver != null) {
       externalBluetoothSensorReceiver.stop();
     }
 
+     */
     super.onStop();
   }
 
@@ -486,9 +492,12 @@ public class MainActivity extends Activity {
 
     maybeConnectAllSensors();
 
+    /*
     if (externalBluetoothSensorReceiver != null) {
       externalBluetoothSensorReceiver.start();
     }
+
+     */
   }
 
   private synchronized void setPreviewTextureAvailable(boolean isAvailable) {
